@@ -49,7 +49,7 @@ export default async function TermosPage() {
             <ul>
               <li>Cada CPF poderá votar uma única vez em cada subcategoria.</li>
               <li>O sistema permite no máximo <strong>2 (dois) cadastros distintos por dispositivo</strong> (mesmo aparelho/navegador), para coibir fraudes.</li>
-              <li>É obrigatória a captura de uma imagem facial (selfie) ao vivo no momento da votação como prova de participação. Quem votou na edição anterior pode ser dispensado de uma nova foto.</li>
+              <li>É obrigatória a captura de uma imagem facial (selfie) ao vivo no momento da votação como prova de participação. Quem votou na edição anterior pode ser dispensado de uma nova foto, desde que confirme o número de WhatsApp por código.</li>
               <li>É vedado utilizar dados falsos ou de terceiros sem autorização.</li>
               <li>É vedado o uso de robôs, scripts ou qualquer mecanismo automatizado para votar ou sugerir candidatos.</li>
               <li>O votante poderá sugerir candidatos não listados, sob a condição de que o nome representa um estabelecimento, produto, serviço ou profissional <strong>real</strong>.</li>

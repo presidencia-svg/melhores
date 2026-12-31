@@ -6,6 +6,7 @@ import { SmallCaps } from "@/components/brand/Marks";
 import { getVotanteSessao } from "@/lib/sessao";
 import { isWhatsAppValidacaoLigada } from "@/lib/whatsapp/mode";
 import { getCurrentTenant } from "@/lib/tenant/resolver";
+import { UsarSelfie } from "../UsarSelfie";
 import { WhatsAppForm } from "../finalizar/WhatsAppForm";
 
 export default async function CompletarPage() {
@@ -20,6 +21,7 @@ export default async function CompletarPage() {
   if (!validacaoLigada) redirect("/votar/categorias");
 
   const tenant = await getCurrentTenant();
+  const dispensado = Boolean(sessao.selfie_dispensada_em && !sessao.selfie_url);
   const primeiroNome = (sessao.nome ?? "").split(" ")[0] || "amigo(a)";
 
   return (
@@ -36,8 +38,11 @@ export default async function CompletarPage() {
             Olá de novo, <span className="font-display-bold">{primeiroNome}.</span>
           </h1>
           <p className="text-muted mt-3 text-sm">
-            Você já se cadastrou, mas o WhatsApp ainda não foi confirmado.
-            Confirme agora pra continuar votando nas categorias que faltam.
+            {dispensado
+              ? "Você votou na edição passada e não precisa tirar foto. É só confirmar seu WhatsApp pra começar a votar."
+              : sessao.exige_whatsapp
+              ? "Foto registrada. Agora confirme seu novo número de WhatsApp pra começar a votar."
+              : "Você já se cadastrou, mas o WhatsApp ainda não foi confirmado. Confirme agora pra continuar votando nas categorias que faltam."}
           </p>
         </div>
 
@@ -64,10 +69,13 @@ export default async function CompletarPage() {
             </div>
 
             <WhatsAppForm
-              whatsappAtual={sessao.whatsapp}
+              whatsappAtual={dispensado ? null : sessao.whatsapp}
               entidade={tenant.nome}
               redirectAfter="/votar/categorias"
             />
+            {dispensado && (
+              <UsarSelfie texto="Não recebeu o código? Continue com uma selfie" />
+            )}
           </CardContent>
         </Card>
 

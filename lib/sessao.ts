@@ -15,6 +15,7 @@ export type VotanteSessao = {
   selfie_url: string | null;
   // Preenchido quando a pessoa votou na edicao anterior e foi dispensada da foto.
   selfie_dispensada_em: string | null;
+  exige_whatsapp: boolean;
   whatsapp: string | null;
   whatsapp_validado: boolean;
   edicao_id: string;
@@ -113,7 +114,7 @@ export async function getVotanteSessao(): Promise<VotanteSessao | null> {
   const supabase = createSupabaseAdminClient();
   const { data, error } = await supabase
     .from("votantes")
-    .select("id, cpf, nome, selfie_url, selfie_dispensada_em, whatsapp, whatsapp_validado, edicao_id")
+    .select("id, cpf, nome, selfie_url, selfie_dispensada_em, exige_whatsapp, whatsapp, whatsapp_validado, edicao_id")
     .eq("id", id)
     .maybeSingle();
 

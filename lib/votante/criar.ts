@@ -28,7 +28,7 @@ function falha(
 // Re-checa unicidade (CPF e fingerprint) pra cobrir corrida entre abas.
 export async function criarVotante(
   p: PreCadastro,
-  opts: { ip: string; userAgent: string; selfieDispensada?: boolean }
+  opts: { ip: string; userAgent: string; selfieDispensada?: boolean; whatsapp?: string | null }
 ): Promise<CriarVotanteResultado> {
   const supabase = createSupabaseAdminClient();
   const { ip, userAgent } = opts;
@@ -118,6 +118,8 @@ export async function criarVotante(
       ip,
       user_agent: userAgent,
       device_fingerprint: p.fingerprint,
+      // Numero vindo da edicao anterior: so vale depois do codigo confirmado.
+      whatsapp: opts.whatsapp ?? null,
       selfie_dispensada_em: opts.selfieDispensada
         ? new Date().toISOString()
         : null,

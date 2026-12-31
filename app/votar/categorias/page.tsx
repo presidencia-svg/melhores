@@ -4,7 +4,8 @@ import { VotoLayout } from "@/components/voto/VotoLayout";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { ChevronRight, Lock } from "lucide-react";
-import { getVotanteSessao, precisaSelfie } from "@/lib/sessao";
+import { getVotanteSessao } from "@/lib/sessao";
+import { pendenciaParaVotar } from "@/lib/votante/dispensa-selfie";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { SmallCaps, Divider } from "@/components/brand/Marks";
 import { seededShuffle } from "@/lib/utils";
@@ -17,7 +18,8 @@ export const dynamic = "force-dynamic";
 export default async function CategoriasPage() {
   const sessao = await getVotanteSessao();
   if (!sessao) redirect("/votar");
-  if (precisaSelfie(sessao)) redirect("/votar/selfie");
+  const pendencia = await pendenciaParaVotar(sessao);
+  if (pendencia) redirect(pendencia);
 
   const tenant = await getCurrentTenant();
   const edicaoStatus = await getEdicaoStatus(tenant.id);

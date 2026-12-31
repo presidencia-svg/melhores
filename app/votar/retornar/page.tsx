@@ -6,6 +6,7 @@ import { SmallCaps } from "@/components/brand/Marks";
 import { getPreRetorno, getVotanteSessao } from "@/lib/sessao";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { mascararWhatsapp } from "@/lib/utils";
+import { UsarSelfie } from "../UsarSelfie";
 import { RetornarForm } from "./RetornarForm";
 
 export default async function RetornarPage() {
@@ -24,7 +25,7 @@ export default async function RetornarPage() {
   const supabase = createSupabaseAdminClient();
   const { data: votante } = await supabase
     .from("votantes")
-    .select("nome, whatsapp")
+    .select("nome, whatsapp, whatsapp_validado, selfie_url, selfie_dispensada_em")
     .eq("id", votanteId)
     .maybeSingle();
 
@@ -32,6 +33,10 @@ export default async function RetornarPage() {
     redirect("/votar");
   }
 
+  // Votou na edicao anterior e ainda nao confirmou o numero nesta.
+  const dispensado = Boolean(
+    votante.selfie_dispensada_em && !votante.selfie_url && !votante.whatsapp_validado
+  );
   const primeiroNome = (votante.nome ?? "").split(" ")[0] || "amigo(a)";
   const whatsappMascarado = mascararWhatsapp(votante.whatsapp);
 
@@ -49,8 +54,9 @@ export default async function RetornarPage() {
             Olá de novo, <span className="font-display-bold">{primeiroNome}.</span>
           </h1>
           <p className="text-muted mt-3 text-sm">
-            Você já participou. Vamos confirmar seu acesso pra você votar nas
-            categorias que ainda faltam.
+            {dispensado
+              ? "Você votou na edição passada e não precisa tirar foto. É só confirmar seu WhatsApp pra começar a votar."
+              : "Você já participou. Vamos confirmar seu acesso pra você votar nas categorias que ainda faltam."}
           </p>
         </div>
 
@@ -68,6 +74,9 @@ export default async function RetornarPage() {
             </div>
 
             <RetornarForm />
+            {dispensado && (
+              <UsarSelfie texto="Não usa mais esse número? Refaça o cadastro (foto e celular)" />
+            )}
           </CardContent>
         </Card>
 

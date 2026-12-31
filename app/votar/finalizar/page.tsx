@@ -4,7 +4,8 @@ import { VotoLayout } from "@/components/voto/VotoLayout";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { ArrowLeft, MessageCircle } from "lucide-react";
-import { getVotanteSessao, precisaSelfie } from "@/lib/sessao";
+import { getVotanteSessao } from "@/lib/sessao";
+import { pendenciaParaVotar } from "@/lib/votante/dispensa-selfie";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { isWhatsAppValidacaoLigada } from "@/lib/whatsapp/mode";
 import { getCurrentTenant } from "@/lib/tenant/resolver";
@@ -17,7 +18,8 @@ import { SmallCaps, TrophyMark, Divider } from "@/components/brand/Marks";
 export default async function FinalizarPage() {
   const sessao = await getVotanteSessao();
   if (!sessao) redirect("/votar");
-  if (precisaSelfie(sessao)) redirect("/votar/selfie");
+  const pendencia = await pendenciaParaVotar(sessao);
+  if (pendencia) redirect(pendencia);
 
   // Validacao WhatsApp desligada (kill-switch admin) — pula o opt-in
   // direto pra pagina de obrigado pra nao gastar mensagens da Meta/Z-API.
@@ -77,6 +79,7 @@ export default async function FinalizarPage() {
           </CardContent>
         </Card>
 
+        {!sessao.whatsapp_validado && (
         <Card className="mt-4">
           <CardContent>
             <div className="flex items-start gap-3 mb-5">
@@ -102,11 +105,12 @@ export default async function FinalizarPage() {
             <WhatsAppForm whatsappAtual={sessao.whatsapp} entidade={tenant.nome} />
           </CardContent>
         </Card>
+        )}
 
         <div className="mt-6 text-center">
           <Link href="/votar/obrigado">
             <Button variant="ghost" size="sm">
-              Pular e finalizar →
+              {sessao.whatsapp_validado ? "Finalizar →" : "Pular e finalizar →"}
             </Button>
           </Link>
         </div>

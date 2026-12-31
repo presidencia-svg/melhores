@@ -31,7 +31,8 @@ export async function POST(req: Request) {
   const supabase = createSupabaseAdminClient();
   const ip = getClientIp(req.headers);
 
-  // Rate limit: 3 envios por IP em 10min
+  // Rate limit em 10min: 3 envios por votante e 15 por IP (familia, empresa e
+  // operadora de celular dividem o mesmo IP)
   const dezMin = new Date(Date.now() - 10 * 60_000).toISOString();
   const { count } = await supabase
     .from("rate_limit_ip")
@@ -40,7 +41,13 @@ export async function POST(req: Request) {
     .eq("acao", "whatsapp_retorno_enviar")
     .gte("criado_em", dezMin);
 
-  if ((count ?? 0) >= 3) {
+  const { count: doVotante } = await supabase
+    .from("whatsapp_codigos")
+    .select("*", { head: true, count: "exact" })
+    .eq("votante_id", votanteId)
+    .gte("criado_em", dezMin);
+
+  if ((count ?? 0) >= 15 || (doVotante ?? 0) >= 3) {
     return NextResponse.json(
       { error: "Você já solicitou códigos demais. Aguarde alguns minutos." },
       { status: 429 }

@@ -64,11 +64,17 @@ export async function POST(req: Request) {
   }
 
   // OTP ok: marca codigo como validado, cria sessao completa e limpa pre-retorno.
-  // Nao precisa atualizar votantes.whatsapp_validado (ja era true).
+  // whatsapp_validado ja era true em quem voltou a votar; em quem veio da
+  // edicao anterior (dispensado da selfie) e' aqui que o numero e' confirmado.
   await supabase
     .from("whatsapp_codigos")
     .update({ validado: true })
     .eq("id", registro.id);
+
+  await supabase
+    .from("votantes")
+    .update({ whatsapp_validado: true })
+    .eq("id", votanteId);
 
   await setVotanteSessao(votanteId);
   await clearPreRetorno();

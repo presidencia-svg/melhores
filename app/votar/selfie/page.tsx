@@ -1,7 +1,8 @@
 import { redirect } from "next/navigation";
 import { VotoLayout } from "@/components/voto/VotoLayout";
 import { Card, CardContent } from "@/components/ui/Card";
-import { getPreCadastro, getVotanteSessao, precisaSelfie } from "@/lib/sessao";
+import { getPreCadastro, getVotanteSessao } from "@/lib/sessao";
+import { pendenciaParaVotar } from "@/lib/votante/dispensa-selfie";
 import { SelfieCapture } from "./SelfieCapture";
 import { SmallCaps } from "@/components/brand/Marks";
 
@@ -10,7 +11,10 @@ export default async function SelfiePage() {
   // 1) sessão já existente (raro: votante voltou após registro completo)
   // 2) pre-cadastro recém-criado em /api/identificar (caminho normal)
   const sessao = await getVotanteSessao();
-  if (sessao && !precisaSelfie(sessao)) redirect("/votar/categorias");
+  if (sessao) {
+    const pendencia = await pendenciaParaVotar(sessao);
+    if (pendencia !== "/votar/selfie") redirect(pendencia ?? "/votar/categorias");
+  }
 
   const pre = sessao ? null : await getPreCadastro();
   if (!sessao && !pre) redirect("/votar");

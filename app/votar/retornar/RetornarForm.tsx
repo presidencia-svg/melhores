@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
@@ -33,6 +33,18 @@ export function RetornarForm() {
       setLoading(false);
     }
   }
+
+  // Digitou o CPF → o codigo ja sai sozinho. O botao fica pra se falhar.
+  const jaEnviou = useRef(false);
+  useEffect(() => {
+    if (jaEnviou.current) return;
+    jaEnviou.current = true;
+    const t = setTimeout(enviarCodigo, 0);
+    return () => {
+      clearTimeout(t);
+      jaEnviou.current = false;
+    };
+  }, []);
 
   async function validarCodigo(e: FormEvent) {
     e.preventDefault();

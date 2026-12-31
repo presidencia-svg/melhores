@@ -18,7 +18,7 @@ import { getClientIp, mascararWhatsapp } from "@/lib/utils";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { getCurrentTenant } from "@/lib/tenant/resolver";
 import { criarVotante } from "@/lib/votante/criar";
-import { podeDispensarSelfie } from "@/lib/votante/dispensa-selfie";
+import { buscarRecorrente, type Recorrente } from "@/lib/votante/dispensa-selfie";
 
 const Body = z.object({
   cpf: z.string(),
@@ -136,7 +136,7 @@ async function handleIdentificar(req: Request) {
   // subcategorias que ainda faltam, OTP no celular cadastrado).
   const { data: existente } = await supabase
     .from("votantes")
-    .select("id, whatsapp, whatsapp_validado, selfie_url")
+    .select("id, whatsapp, whatsapp_validado, selfie_url, selfie_dispensada_em")
     .eq("edicao_id", edicao.id)
     .eq("cpf_hash", cpfHash)
     .maybeSingle();
@@ -149,6 +149,22 @@ async function handleIdentificar(req: Request) {
     // o votante segue direto pras categorias.
     const waLigada = await isWhatsAppValidacaoLigada();
     if (waLigada && (!existente.whatsapp_validado || !existente.whatsapp)) {
+      // Dispensado da selfie que ainda nao confirmou o codigo: se o numero e'
+      // o mesmo ja confirmado na edicao anterior, so ele pode receber.
+      if (
+        existente.whatsapp &&
+        existente.selfie_dispensada_em &&
+        !existente.selfie_url
+      ) {
+        const anterior = await buscarRecorrente({
+          tenantId: tenantAtual.id,
+          edicaoId: edicao.id,
+          cpfHash,
+        });
+        if (anterior?.whatsappConfirmado === existente.whatsapp) {
+          return abrirConfirmacao(existente.id, existente.whatsapp);
+        }
+      }
       await clearPreCadastro();
       await clearPreRetorno();
       await setVotanteSessao(existente.id);
@@ -192,6 +208,27 @@ async function handleIdentificar(req: Request) {
     }
   }
 
+  const ctx = { ip, userAgent };
+
+  // Primeiro a nossa base: quem votou na edicao anterior com CPF ja validado
+  // no SPC nao precisa de nova consulta.
+  const recorrente = await buscarRecorrente({
+    tenantId: tenantAtual.id,
+    edicaoId: edicao.id,
+    cpfHash,
+  });
+  if (recorrente?.spcValidado) {
+    return concluirIdentificacao({
+      edicao_id: edicao.id,
+      cpf,
+      cpf_hash: cpfHash,
+      nome: recorrente.nome,
+      nome_autodeclarado: recorrente.nome,
+      spc_validado: true,
+      fingerprint,
+    }, "base", recorrente, ctx);
+  }
+
   // Modo de consulta SPC pode ser desligado pelo admin via /admin (kill-switch
   // pra quando o servico SPC esta caindo).
   const spcMode = await getSpcMode();
@@ -217,7 +254,7 @@ async function handleIdentificar(req: Request) {
       nome_autodeclarado: nome,
       spc_validado: false,
       fingerprint,
-    }, "auto_declarado", { tenantId: tenantAtual.id, ip, userAgent });
+    }, "auto_declarado", recorrente, ctx);
   }
 
   // SPC obrigatorio pra todo novo cadastro: bloqueia CPFs gerados por
@@ -253,45 +290,53 @@ async function handleIdentificar(req: Request) {
     nome_autodeclarado: nomeFinal,
     spc_validado: true,
     fingerprint,
-  }, "spc", { tenantId: tenantAtual.id, ip, userAgent });
+  }, "spc", recorrente, ctx);
 }
 
-// Fim da identificacao. Quem votou na edicao anterior ja entra direto nas
-// categorias; os demais seguem pra selfie com o pre-cadastro no cookie.
+// Manda a pessoa confirmar o codigo no numero ja conhecido. A sessao so e'
+// aberta em /api/whatsapp/validar-retorno, depois do codigo certo.
+async function abrirConfirmacao(votanteId: string, whatsapp: string) {
+  await clearVotanteSessao();
+  await clearPreCadastro();
+  await setPreRetorno(votanteId);
+  return NextResponse.json({
+    ok: true,
+    retorno: true,
+    whatsapp_masked: mascararWhatsapp(whatsapp),
+  });
+}
+
+// Fim da identificacao. Quem votou na edicao anterior confirma o WhatsApp em
+// vez da selfie; os demais seguem pra selfie com o pre-cadastro no cookie.
 async function concluirIdentificacao(
   pre: PreCadastro,
-  source: "spc" | "auto_declarado",
-  ctx: { tenantId: string; ip: string; userAgent: string }
+  source: "base" | "spc" | "auto_declarado",
+  recorrente: Recorrente | null,
+  ctx: { ip: string; userAgent: string }
 ) {
-  const dispensado = await podeDispensarSelfie({
-    tenantId: ctx.tenantId,
-    edicaoId: pre.edicao_id,
-    cpfHash: pre.cpf_hash,
-  });
-
-  if (dispensado) {
-    const criado = await criarVotante(pre, {
-      ip: ctx.ip,
-      userAgent: ctx.userAgent,
-      selfieDispensada: true,
-    });
-    if (!criado.ok) {
-      return NextResponse.json(
-        { error: criado.error, motivo_admin: criado.motivoAdmin },
-        { status: criado.status }
-      );
-    }
-    await clearPreCadastro();
-    await clearPreRetorno();
-    await setVotanteSessao(criado.id);
-    return NextResponse.json({
-      ok: true,
-      nome: pre.nome,
-      source,
-      selfie_dispensada: true,
-    });
+  if (!recorrente) {
+    await setPreCadastro(pre);
+    return NextResponse.json({ ok: true, nome: pre.nome, source });
   }
 
-  await setPreCadastro(pre);
-  return NextResponse.json({ ok: true, nome: pre.nome, source });
+  const whatsapp = recorrente.whatsappConfirmado;
+  const criado = await criarVotante(pre, {
+    ip: ctx.ip,
+    userAgent: ctx.userAgent,
+    selfieDispensada: true,
+    whatsapp,
+  });
+  if (!criado.ok) {
+    return NextResponse.json(
+      { error: criado.error, motivo_admin: criado.motivoAdmin },
+      { status: criado.status }
+    );
+  }
+
+  if (whatsapp) return abrirConfirmacao(criado.id, whatsapp);
+
+  await clearPreCadastro();
+  await clearPreRetorno();
+  await setVotanteSessao(criado.id);
+  return NextResponse.json({ ok: true, completarCadastro: true });
 }
