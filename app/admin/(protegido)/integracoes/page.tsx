@@ -2,6 +2,7 @@ import { Card, CardContent } from "@/components/ui/Card";
 import { MessageSquare, Instagram } from "lucide-react";
 import { TesteOtpForm } from "../whatsapp/teste/TesteOtpForm";
 import { TesteInstagramBotao } from "./TesteInstagramBotao";
+import { ParcialInstagramSection } from "./ParcialInstagramSection";
 
 export const dynamic = "force-dynamic";
 
@@ -60,6 +61,8 @@ export default function IntegracoesPage() {
             <TesteInstagramBotao />
           </CardContent>
         </Card>
+
+        <ParcialInstagramSection />
       </div>
 
       <p className="text-xs text-muted mt-6">
