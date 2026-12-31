@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { getCurrentTenant } from "@/lib/tenant/resolver";
 
@@ -23,7 +24,11 @@ export type EdicaoStatus =
 // fora da janela.
 //
 // Em request context, resolve tenant via host. Em background, passe tenantId.
-export async function getEdicaoStatus(tenantId?: string): Promise<EdicaoStatus> {
+//
+// React.cache: layout, header e page pedem o mesmo status no mesmo render.
+export const getEdicaoStatus = cache(async function getEdicaoStatus(
+  tenantId?: string
+): Promise<EdicaoStatus> {
   const id = tenantId ?? (await getCurrentTenant()).id;
   const supabase = createSupabaseAdminClient();
   const { data: edicao } = await supabase
@@ -47,4 +52,26 @@ export async function getEdicaoStatus(tenantId?: string): Promise<EdicaoStatus> 
     return { status: "encerrada", edicao };
   }
   return { status: "aberta", edicao };
+});
+
+// "14 de janeiro" / "14 de janeiro de 2027" no fuso de Aracaju.
+export function formatarDiaVotacao(iso: string, comAno = false): string {
+  return new Date(iso).toLocaleDateString("pt-BR", {
+    timeZone: "America/Maceio",
+    day: "numeric",
+    month: "long",
+    ...(comAno ? { year: "numeric" as const } : {}),
+  });
+}
+
+// Nome da campanha + ano da edicao atual, pra titulos e textos das paginas
+// publicas (regulamento, termos, kit) nao ficarem com o ano fixo no codigo.
+export async function getCampanhaAtual(): Promise<{ nome: string; ano: number }> {
+  const tenant = await getCurrentTenant();
+  const status = await getEdicaoStatus(tenant.id);
+  if (status.status !== "sem_edicao") {
+    return { nome: status.edicao.nome, ano: status.edicao.ano };
+  }
+  const ano = new Date().getFullYear();
+  return { nome: `Melhores do Ano ${tenant.nome} ${ano}`, ano };
 }

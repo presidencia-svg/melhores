@@ -2,6 +2,7 @@ import { Logo } from "@/components/brand/Logo";
 import { StepIndicator } from "@/components/voto/StepIndicator";
 import { SmallCaps } from "@/components/brand/Marks";
 import { SafariAviso } from "@/components/voto/SafariAviso";
+import { getCampanhaAtual } from "@/lib/edicao-status";
 import Link from "next/link";
 
 type VotoLayoutProps = {
@@ -9,7 +10,8 @@ type VotoLayoutProps = {
   children: React.ReactNode;
 };
 
-export function VotoLayout({ step, children }: VotoLayoutProps) {
+export async function VotoLayout({ step, children }: VotoLayoutProps) {
+  const { ano } = await getCampanhaAtual();
   return (
     <div className="flex flex-col flex-1 min-h-screen bg-cream-300">
       <SafariAviso />
@@ -19,7 +21,7 @@ export function VotoLayout({ step, children }: VotoLayoutProps) {
             <Logo />
           </Link>
           <SmallCaps color="var(--gold-700)" size={10} className="hidden sm:inline">
-            edição 2025
+            edição {ano}
           </SmallCaps>
         </div>
       </header>

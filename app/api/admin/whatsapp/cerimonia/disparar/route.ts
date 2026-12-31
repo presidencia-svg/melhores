@@ -35,22 +35,24 @@ const Body = z.object({
 function montarMensagem(
   votanteNome: string,
   campeoes: string[],
-  nomeOrgao: string
+  nomeOrgao: string,
+  ano: number
 ): string {
   const primeiroNome =
     (votanteNome.split(" ")[0] ?? "").trim() || "amigo(a)";
   const lista = campeoes.slice(0, MAX_CAMPEOES_NA_MSG).join(", ");
-  return `Olá ${primeiroNome}! Você votou em ${lista}, vencedor(es) do Melhores do Ano ${nomeOrgao} 2025, e agora o certificado já pode ser retirado na sede da ${nomeOrgao} nos dias 13 e 14 de maio, das 8h às 18h — por favor, passe o recado pra quem você ajudou a eleger!`;
+  return `Olá ${primeiroNome}! Você votou em ${lista}, vencedor(es) do Melhores do Ano ${nomeOrgao} ${ano}, e agora o certificado já pode ser retirado na sede da ${nomeOrgao} nos dias 13 e 14 de maio, das 8h às 18h — por favor, passe o recado pra quem você ajudou a eleger!`;
 }
 
 function montarSms(
   votanteNome: string,
   campeoes: string[],
-  nomeOrgao: string
+  nomeOrgao: string,
+  ano: number
 ): string {
   const primeiroNome = (votanteNome.split(" ")[0] ?? "").trim() || "amigo";
   const lista = campeoes.slice(0, MAX_CAMPEOES_NA_MSG).join(", ");
-  return `Ola ${primeiroNome}! Voce votou em ${lista}, vencedor(es) do Melhores do Ano ${nomeOrgao} 2025. Certificado pode ser retirado na sede da ${nomeOrgao} dias 13 e 14/05 das 8h as 18h - passe o recado!`;
+  return `Ola ${primeiroNome}! Voce votou em ${lista}, vencedor(es) do Melhores do Ano ${nomeOrgao} ${ano}. Certificado pode ser retirado na sede da ${nomeOrgao} dias 13 e 14/05 das 8h as 18h - passe o recado!`;
 }
 
 // Var {{2}} do template Meta = nomes separados por virgula (texto plano).
@@ -99,6 +101,10 @@ export async function POST(req: Request) {
   );
 
   const nomeOrgao = tenant.nome;
+  const ano =
+    edicaoStatus.status !== "sem_edicao"
+      ? edicaoStatus.edicao.ano
+      : new Date().getFullYear();
 
   // Decide canal: Meta WhatsApp Cloud API > Z-API > SMS Zenvia.
   const usarMeta = metaConfigurada();
@@ -167,10 +173,10 @@ export async function POST(req: Request) {
     } else if (canal === "zapi") {
       r = await enviarMensagemTexto(
         v.whatsapp!,
-        montarMensagem(v.nome, campeoes, nomeOrgao)
+        montarMensagem(v.nome, campeoes, nomeOrgao, ano)
       );
     } else {
-      r = await enviarSmsZenvia(v.whatsapp!, montarSms(v.nome, campeoes, nomeOrgao));
+      r = await enviarSmsZenvia(v.whatsapp!, montarSms(v.nome, campeoes, nomeOrgao, ano));
     }
 
     if (r.ok) {

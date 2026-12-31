@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getCampanhaAtual } from "@/lib/edicao-status";
 import { Logo } from "@/components/brand/Logo";
 import { EventLogo } from "@/components/brand/EventLogo";
 import { Button } from "@/components/ui/Button";
@@ -16,12 +17,16 @@ import {
   ArrowLeft,
 } from "lucide-react";
 
-export const metadata = {
-  title: "Como funciona — Melhores do Ano CDL Aracaju 2025",
-  description: "Saiba como participar da votação dos Melhores do Ano CDL Aracaju 2025.",
-};
+export async function generateMetadata() {
+  const { nome } = await getCampanhaAtual();
+  return {
+    title: `Como funciona — ${nome}`,
+    description: `Saiba como participar da votação dos ${nome}.`,
+  };
+}
 
-export default function RegulamentoPage() {
+export default async function RegulamentoPage() {
+  const { nome, ano } = await getCampanhaAtual();
   return (
     <div className="flex flex-col flex-1 min-h-screen">
       {/* Header */}
@@ -53,7 +58,7 @@ export default function RegulamentoPage() {
             Como funciona o prêmio
           </h1>
           <p className="text-lg text-white/80 mt-4">
-            Tudo que você precisa saber pra participar dos Melhores do Ano CDL Aracaju 2025.
+            Tudo que você precisa saber pra participar dos {nome}.
           </p>
         </div>
       </section>
@@ -165,7 +170,7 @@ export default function RegulamentoPage() {
       {/* CTA final */}
       <section className="bg-cdl-blue/5 py-16">
         <div className="mx-auto max-w-2xl px-4 text-center">
-          <EventLogo className="mb-6" />
+          <EventLogo ano={ano} className="mb-6" />
           <p className="text-muted mb-6">
             Agora que você sabe como funciona, é hora de votar.
           </p>

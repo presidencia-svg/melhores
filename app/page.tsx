@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/Button";
 import { TrophyMark, LaurelHalf, SmallCaps, Divider } from "@/components/brand/Marks";
 import { SafariAviso } from "@/components/voto/SafariAviso";
 import { getCurrentTenant } from "@/lib/tenant/resolver";
-import { getEdicaoStatus } from "@/lib/edicao-status";
+import { getEdicaoStatus, formatarDiaVotacao } from "@/lib/edicao-status";
+import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { listarPatrocinadores } from "@/lib/patrocinadores";
 import { PatrocinadoresSection } from "@/components/patrocinadores/PatrocinadoresSection";
 import { listarEdicoesComResultado } from "@/lib/resultados-publicos";
@@ -13,15 +14,36 @@ export default async function Home() {
   const tenant = await getCurrentTenant();
   const status = await getEdicaoStatus(tenant.id);
   const edicao = status.status !== "sem_edicao" ? status.edicao : null;
-  const [patrocinadores, edicoesComResultado] = await Promise.all([
+  const [patrocinadores, edicoesComResultado, totais] = await Promise.all([
     edicao ? listarPatrocinadores(edicao.id) : Promise.resolve([]),
     listarEdicoesComResultado(tenant.id),
+    edicao ? contarCategorias(edicao.id) : Promise.resolve(null),
   ]);
   const temResultados = edicoesComResultado.length > 0;
   const cidade = tenant.nome.replace(/^CDL\s+/i, "");
   const ano = edicao?.ano ?? new Date().getFullYear();
   const dominio = tenant.dominio ?? "";
   const kicker = `${tenant.nome.toLowerCase()} · edição ${ano}`;
+
+  const aberta = status.status === "aberta";
+  // Texto do hero e do rodape seguem a janela de votacao da edicao.
+  const textos =
+    status.status === "aberta"
+      ? {
+          hero: "A votação oficial está aberta. Vote nas categorias que você conhece — leva menos de três minutos.",
+          selo: "aberta para votação",
+        }
+      : status.status === "nao_iniciada"
+        ? {
+            hero: `A votação começa em ${formatarDiaVotacao(status.edicao.inicio_votacao)} e vai até ${formatarDiaVotacao(status.edicao.fim_votacao)}. Prepare os seus favoritos.`,
+            selo: `votação a partir de ${formatarDiaVotacao(status.edicao.inicio_votacao)}`,
+          }
+        : status.status === "encerrada"
+          ? {
+              hero: "A votação desta edição está encerrada. Obrigado a todos que participaram.",
+              selo: "votação encerrada",
+            }
+          : { hero: "Em breve, uma nova edição do prêmio.", selo: "em breve" };
 
   return (
     <div className="flex flex-col flex-1">
@@ -108,16 +130,17 @@ export default async function Home() {
             </div>
 
             <p className="max-w-xl text-cream-100/75 text-sm sm:text-base md:text-lg leading-relaxed mt-2 px-2">
-              A votação oficial está aberta. Vote nas categorias que você conhece —
-              leva menos de três minutos.
+              {textos.hero}
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3 mt-4 sm:mt-6 w-full sm:w-auto">
-              <Link href="/votar" className="w-full sm:w-auto">
-                <Button variant="gold" size="lg" className="w-full sm:w-auto px-8 sm:px-10">
-                  Quero votar agora
-                </Button>
-              </Link>
+              {aberta && (
+                <Link href="/votar" className="w-full sm:w-auto">
+                  <Button variant="gold" size="lg" className="w-full sm:w-auto px-8 sm:px-10">
+                    Quero votar agora
+                  </Button>
+                </Link>
+              )}
               {temResultados && (
                 <Link href="/resultados" className="w-full sm:w-auto">
                   <Button
@@ -170,7 +193,11 @@ export default async function Home() {
             <Step
               num="02"
               title="Escolha as categorias"
-              text="Vote apenas nas que você conhece. São 88 subcategorias em 10 áreas — não precisa votar em todas."
+              text={
+                totais
+                  ? `Vote apenas nas que você conhece. São ${totais.subcategorias} subcategorias em ${totais.categorias} áreas — não precisa votar em todas.`
+                  : "Vote apenas nas que você conhece — não precisa votar em todas."
+              }
             />
             <Step
               num="03"
@@ -199,7 +226,7 @@ export default async function Home() {
           </div>
 
           <SmallCaps color="var(--gold-700)" size={11}>
-            edição {ano} · aberta para votação
+            edição {ano} · {textos.selo}
           </SmallCaps>
 
           <h2
@@ -214,9 +241,9 @@ export default async function Home() {
           </h2>
 
           <div className="mt-6 sm:mt-8 flex justify-center">
-            <Link href="/votar" className="w-full sm:w-auto">
+            <Link href={aberta ? "/votar" : "/regulamento"} className="w-full sm:w-auto">
               <Button variant="primary" size="lg" className="w-full sm:w-auto px-8 sm:px-10">
-                Começar votação
+                {aberta ? "Começar votação" : "Como funciona"}
               </Button>
             </Link>
           </div>
@@ -293,6 +320,21 @@ export default async function Home() {
       </footer>
     </div>
   );
+}
+
+async function contarCategorias(
+  edicaoId: string
+): Promise<{ categorias: number; subcategorias: number } | null> {
+  const { data } = await createSupabaseAdminClient()
+    .from("categorias")
+    .select("id, subcategorias(id)")
+    .eq("edicao_id", edicaoId)
+    .eq("ativa", true);
+  if (!data?.length) return null;
+  return {
+    categorias: data.length,
+    subcategorias: data.reduce((n, c) => n + (c.subcategorias?.length ?? 0), 0),
+  };
 }
 
 function Step({ num, title, text }: { num: string; title: string; text: string }) {

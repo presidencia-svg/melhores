@@ -6,11 +6,11 @@
 
 ## Aracaju vai escolher os Melhores do Ano em votação 100% digital
 
-A CDL Aracaju abriu nesta semana a votação online do prêmio **Melhores do Ano 2025**. Pelo site **votar.cdlaju.com.br**, qualquer pessoa pode votar nos destaques do comércio e dos serviços da cidade — de restaurantes a médicos, lojas, escolas e profissionais autônomos.
+A CDL Aracaju abre no dia 14 de janeiro a votação online do prêmio **Melhores do Ano 2026**. Pelo site **votar.cdlaju.com.br**, qualquer pessoa pode votar nos destaques do comércio e dos serviços da cidade — de restaurantes a médicos, lojas, escolas e profissionais autônomos.
 
-São mais de 70 subcategorias divididas em sete grandes áreas. A votação é gratuita, leva cerca de três minutos e usa validação por CPF e selfie com prova de vida para garantir um voto único por pessoa.
+São mais de 100 subcategorias divididas em dez grandes áreas. A votação é gratuita, leva cerca de três minutos e usa validação por CPF e selfie com prova de vida para garantir um voto único por pessoa.
 
-Encerramento: \<DEFINIR DATA\>. Resultado em evento oficial da CDL.
+Encerramento: 24 de janeiro de 2027. Resultado em evento oficial da CDL.
 
 🌐 **Vote em: votar.cdlaju.com.br**
 
@@ -18,8 +18,8 @@ Encerramento: \<DEFINIR DATA\>. Resultado em evento oficial da CDL.
 
 **Versão para Stories / Reels (60 caracteres):**
 
-> Vote nos Melhores do Ano CDL Aracaju 2025 — votar.cdlaju.com.br
+> Vote nos Melhores do Ano CDL Aracaju 2026 — votar.cdlaju.com.br
 
-**Versão para WhatsApp (até 160 caracteres):**
+**Versão para WhatsApp (até 160 caracteres, a partir de 14/01):**
 
-> 🏆 Já votou nos Melhores do Ano CDL Aracaju 2025? Leva 3 minutinhos. Acesse votar.cdlaju.com.br
+> 🏆 Já votou nos Melhores do Ano CDL Aracaju 2026? Leva 3 minutinhos. Acesse votar.cdlaju.com.br

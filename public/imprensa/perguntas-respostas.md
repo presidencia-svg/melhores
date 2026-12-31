@@ -30,11 +30,11 @@ Documento de apoio para a presidência e assessoria responderem questionamentos 
 
 ### 7. Quais são as categorias?
 
-> Sete grandes áreas: Alimentação, Comércio, Serviços, Profissionais Liberais, Educação, Empresas e Negócios, e Lazer e Entretenimento. Dentro delas, mais de 70 subcategorias.
+> Dez grandes áreas: Alimentação, Automotivo, Comércio, Educação, Empresas e Negócios, Imóveis e Construção, Lazer e Entretenimento, Profissionais Liberais, Saúde e Serviços. Dentro delas, mais de 100 subcategorias.
 
 ### 8. Quando termina a votação?
 
-> [definir data] — \<DD/MM/2026\>
+> 24 de janeiro de 2027.
 
 ### 9. Quando saem os resultados?
 

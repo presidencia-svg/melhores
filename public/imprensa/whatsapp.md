@@ -7,11 +7,13 @@ Copie e cole nos grupos. Os mesmos textos estão disponíveis com botão de cóp
 ## 1. Para grupos de associadas (formal, com call-to-action)
 
 ```
-🏆 MELHORES DO ANO CDL ARACAJU 2025
+🏆 MELHORES DO ANO CDL ARACAJU 2026
 
-A CDL Aracaju lançou a votação oficial dos Melhores do Ano 2025 e a sua participação faz toda a diferença!
+A CDL Aracaju lançou a edição 2026 dos Melhores do Ano e a sua participação faz toda a diferença!
 
-✅ Vote em mais de 70 categorias
+A votação começa em 14 de janeiro!
+
+✅ Vote em mais de 100 categorias
 ✅ É 100% online e gratuito
 ✅ Leva apenas 3 minutos
 
@@ -27,7 +29,7 @@ Compartilhe com seus amigos e clientes!
 ```
 🏆 VOTE NOS MELHORES DE ARACAJU!
 
-Já estão abertas as votações dos Melhores do Ano CDL Aracaju 2025!
+Melhores do Ano CDL Aracaju 2026: a votação começa em 14 de janeiro!
 
 Restaurantes, médicos, lojas, escolas, profissionais e muito mais — você decide os destaques da nossa cidade.
 
@@ -41,7 +43,7 @@ Restaurantes, médicos, lojas, escolas, profissionais e muito mais — você dec
 ## 3. Após votar (pra eleitores compartilharem)
 
 ```
-🏆 Eu acabei de votar nos Melhores do Ano CDL Aracaju 2025!
+🏆 Eu acabei de votar nos Melhores do Ano CDL Aracaju 2026!
 
 Vote você também e ajude a escolher os destaques da nossa cidade. 🟢🟡🔵
 
@@ -55,7 +57,7 @@ Vote você também e ajude a escolher os destaques da nossa cidade. 🟢🟡🔵
 ```
 👋 Oi, [NOME]!
 
-A CDL Aracaju está com a votação aberta dos Melhores do Ano 2025 — uma premiação que reconhece os destaques do comércio e dos serviços da nossa cidade.
+A CDL Aracaju abre no dia 14 de janeiro a votação dos Melhores do Ano 2026 — uma premiação que reconhece os destaques do comércio e dos serviços da nossa cidade.
 
 Você ajudaria a divulgar pra sua audiência? Tem imagens e textos prontos no kit:
 🌐 votar.cdlaju.com.br
@@ -70,7 +72,7 @@ Conta com a gente?
 ## 5. Para listas de transmissão (curto)
 
 ```
-🏆 Vote nos Melhores do Ano CDL Aracaju 2025 — votar.cdlaju.com.br
+🏆 Vote nos Melhores do Ano CDL Aracaju 2026 — votar.cdlaju.com.br
 3 minutinhos pra escolher os destaques da nossa cidade. ✅
 ```
 
@@ -79,7 +81,7 @@ Conta com a gente?
 ## 6. Lembrete (na reta final da votação)
 
 ```
-⏰ Faltam X dias para encerrar a votação dos Melhores do Ano CDL Aracaju 2025!
+⏰ Faltam X dias para encerrar a votação dos Melhores do Ano CDL Aracaju 2026!
 
 Já votou? 👀
 
@@ -93,10 +95,10 @@ Não deixe pra última hora.
 ## 7. Após o anúncio dos vencedores
 
 ```
-🏆 Vencedores Melhores do Ano CDL Aracaju 2025
+🏆 Vencedores Melhores do Ano CDL Aracaju 2026
 
 Saíram os campeões! Confira a lista completa:
-🌐 https://votar.cdlaju.com.br/resultados (link a definir)
+🌐 https://votar.cdlaju.com.br/resultados
 
 Parabéns aos vencedores e obrigado a todos que participaram. 🟢🟡🔵
 ```

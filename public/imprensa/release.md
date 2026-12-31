@@ -1,16 +1,16 @@
 # RELEASE PARA IMPRENSA
 
-**Data de embargo:** Liberar a partir de 26/04/2026
+**Data de embargo:** Liberar a partir de 01/01/2027
 
 **Para divulgação imediata**
 
 ---
 
-## CDL Aracaju lança plataforma digital para a votação dos "Melhores do Ano 2025"
+## CDL Aracaju lança a edição 2026 dos "Melhores do Ano" com votação 100% digital
 
 ### Sergipanos vão eleger os destaques do comércio e dos serviços de Aracaju com tecnologia de validação biométrica e CPF, garantindo um voto único por pessoa
 
-**Aracaju (SE), 26 de abril de 2026** — A Câmara de Dirigentes Lojistas de Aracaju (CDL Aracaju) lança nesta semana a edição 2025 do prêmio **Melhores do Ano CDL Aracaju**, agora em formato 100% digital. A plataforma, disponível em [votar.cdlaju.com.br](https://votar.cdlaju.com.br), permite que qualquer cidadão escolha os destaques de Aracaju em dezenas de categorias — de restaurantes a profissionais liberais — em uma votação rápida, gratuita e segura.
+**Aracaju (SE), 1º de janeiro de 2027** — A Câmara de Dirigentes Lojistas de Aracaju (CDL Aracaju) lança a edição 2026 do prêmio **Melhores do Ano CDL Aracaju**, em formato 100% digital. A votação fica aberta de 14 a 24 de janeiro de 2027. A plataforma, disponível em [votar.cdlaju.com.br](https://votar.cdlaju.com.br), permite que qualquer cidadão escolha os destaques de Aracaju em dezenas de categorias — de restaurantes a profissionais liberais — em uma votação rápida, gratuita e segura.
 
 A iniciativa moderniza um dos prêmios mais tradicionais do varejo sergipano, ampliando o alcance da participação popular e garantindo a integridade do processo por meio de validação por CPF, captura biométrica em tempo real e proteção contra fraudes automatizadas.
 
@@ -26,7 +26,7 @@ O processo de votação foi desenhado para levar menos de **três minutos**. Em 
 
 ### Categorias e participação aberta
 
-A votação contempla mais de **70 subcategorias** distribuídas em **sete grandes áreas**: Alimentação, Comércio, Serviços, Profissionais Liberais, Educação, Empresas e Negócios, e Lazer e Entretenimento. A lista vai de restaurantes, bares e padarias a médicos, advogados, salões de beleza, hotéis, lojas, escolas e profissionais autônomos, refletindo a diversidade da economia local.
+A votação contempla mais de **100 subcategorias** distribuídas em dez grandes áreas: Alimentação, Automotivo, Comércio, Educação, Empresas e Negócios, Imóveis e Construção, Lazer e Entretenimento, Profissionais Liberais, Saúde e Serviços. A lista vai de restaurantes, bares e padarias a médicos, advogados, salões de beleza, hotéis, lojas, escolas e profissionais autônomos, refletindo a diversidade da economia local.
 
 A participação é aberta a qualquer pessoa com CPF válido, gratuitamente, e pode ser feita pelo celular, tablet ou computador.
 
@@ -45,8 +45,8 @@ O sistema foi construído com múltiplas camadas de proteção:
 
 ### Cronograma
 
-- **Abertura da votação:** 26 de abril de 2026
-- **Encerramento:** \<DEFINIR DATA\>
+- **Abertura da votação:** 14 de janeiro de 2027
+- **Encerramento:** 24 de janeiro de 2027
 - **Anúncio dos vencedores:** evento oficial da CDL Aracaju (data a confirmar)
 
 ### Onde votar
@@ -75,4 +75,4 @@ A Câmara de Dirigentes Lojistas de Aracaju é uma entidade sem fins lucrativos 
 
 ---
 
-*Release elaborado em 25/04/2026.*
+*Release elaborado em 31/12/2026.*

@@ -1,22 +1,30 @@
 import Link from "next/link";
+import { getEdicaoStatus, getCampanhaAtual, formatarDiaVotacao } from "@/lib/edicao-status";
 import { Logo } from "@/components/brand/Logo";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Download, ArrowLeft } from "lucide-react";
 import { CopyButton } from "./CopyButton";
 import { SmallCaps } from "@/components/brand/Marks";
 
-export const metadata = {
-  title: "Kit de Mídia — Melhores do Ano CDL Aracaju 2025",
-  description: "Imagens e textos prontos para divulgação.",
-  robots: "noindex, nofollow",
-};
+export async function generateMetadata() {
+  const { nome } = await getCampanhaAtual();
+  return {
+    title: `Kit de Mídia — ${nome}`,
+    description: "Imagens e textos prontos para divulgação.",
+    robots: "noindex, nofollow",
+  };
+}
 
-const WHATSAPP_TEXTS = {
-  associadas: `🏆 MELHORES DO ANO CDL ARACAJU 2025
+// `chamada` muda com a janela: antes da abertura anuncia a data.
+function montarTextos(nome: string, ano: number, chamada: string) {
+  return {
+    associadas: `🏆 ${nome.toUpperCase()}
 
-A CDL Aracaju lançou a votação oficial dos Melhores do Ano 2025 e a sua participação faz toda a diferença!
+A CDL Aracaju lançou a edição ${ano} dos Melhores do Ano e a sua participação faz toda a diferença!
 
-✅ Vote em mais de 80 categorias
+${chamada}
+
+✅ Vote em mais de 100 categorias
 ✅ É 100% online e gratuito
 ✅ Leva apenas 3 minutos
 
@@ -24,9 +32,9 @@ A CDL Aracaju lançou a votação oficial dos Melhores do Ano 2025 e a sua parti
 
 Compartilhe com seus amigos e clientes!`,
 
-  geral: `🏆 VOTE NOS MELHORES DE ARACAJU!
+    geral: `🏆 VOTE NOS MELHORES DE ARACAJU!
 
-Já estão abertas as votações dos Melhores do Ano CDL Aracaju 2025!
+${nome}: ${chamada}
 
 Restaurantes, médicos, lojas, escolas, profissionais e muito mais — você decide os destaques da nossa cidade.
 
@@ -34,14 +42,25 @@ Restaurantes, médicos, lojas, escolas, profissionais e muito mais — você dec
 
 ⏱️ Leva 3 minutos · 🔒 Seguro · 🎯 Gratuito`,
 
-  apos_voto: `🏆 Eu acabei de votar nos Melhores do Ano CDL Aracaju 2025!
+    apos_voto: `🏆 Eu acabei de votar nos ${nome}!
 
 Vote você também e ajude a escolher os destaques da nossa cidade.
 
 🌐 https://votar.cdlaju.com.br`,
-};
+  };
+}
 
-export default function KitMidiaPage() {
+export default async function KitMidiaPage() {
+  const [status, { nome, ano }] = await Promise.all([
+    getEdicaoStatus(),
+    getCampanhaAtual(),
+  ]);
+  const chamada =
+    status.status === "nao_iniciada"
+      ? `A votação começa em ${formatarDiaVotacao(status.edicao.inicio_votacao)}!`
+      : "A votação já está aberta!";
+  const textos = montarTextos(nome, ano, chamada);
+
   return (
     <div className="min-h-screen bg-cream-300">
       <header className="border-b border-[rgba(10,42,94,0.12)] bg-cream-100/70 backdrop-blur sticky top-0 z-10">
@@ -177,9 +196,9 @@ export default function KitMidiaPage() {
         {/* WhatsApp */}
         <Section titulo="Textos para WhatsApp">
           <div className="grid md:grid-cols-3 gap-4">
-            <TextoCard titulo="Para grupos de associadas" texto={WHATSAPP_TEXTS.associadas} />
-            <TextoCard titulo="Divulgação geral" texto={WHATSAPP_TEXTS.geral} />
-            <TextoCard titulo="Após votar (pós-engajamento)" texto={WHATSAPP_TEXTS.apos_voto} />
+            <TextoCard titulo="Para grupos de associadas" texto={textos.associadas} />
+            <TextoCard titulo="Divulgação geral" texto={textos.geral} />
+            <TextoCard titulo="Após votar (pós-engajamento)" texto={textos.apos_voto} />
           </div>
         </Section>
 

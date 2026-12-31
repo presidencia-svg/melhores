@@ -1,5 +1,6 @@
 import { getEdicaoStatus } from "@/lib/edicao-status";
 import { VotacaoEncerrada } from "@/components/voto/VotacaoEncerrada";
+import { VotacaoNaoIniciada } from "@/components/voto/VotacaoNaoIniciada";
 import { listarPatrocinadores } from "@/lib/patrocinadores";
 import { PatrocinadoresRodape } from "@/components/patrocinadores/PatrocinadoresRodape";
 
@@ -22,6 +23,18 @@ export default async function VotarLayout({
   if (status.status === "encerrada") {
     return (
       <VotacaoEncerrada
+        fimVotacao={status.edicao.fim_votacao}
+        nomeEdicao={status.edicao.nome}
+      />
+    );
+  }
+
+  // Antes da abertura mostra a data em vez do form de CPF (a API ja recusava,
+  // mas so depois do votante digitar tudo).
+  if (status.status === "nao_iniciada") {
+    return (
+      <VotacaoNaoIniciada
+        inicioVotacao={status.edicao.inicio_votacao}
         fimVotacao={status.edicao.fim_votacao}
         nomeEdicao={status.edicao.nome}
       />

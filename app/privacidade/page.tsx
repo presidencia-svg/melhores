@@ -1,10 +1,14 @@
 import Link from "next/link";
+import { getCampanhaAtual } from "@/lib/edicao-status";
 import { Logo } from "@/components/brand/Logo";
 import { ArrowLeft, Mail } from "lucide-react";
 
-export const metadata = {
-  title: "Política de Privacidade — Melhores do Ano CDL Aracaju 2025",
-};
+export async function generateMetadata() {
+  const { nome } = await getCampanhaAtual();
+  return {
+    title: `Política de Privacidade — ${nome}`,
+  };
+}
 
 export default function PrivacidadePage() {
   return (
