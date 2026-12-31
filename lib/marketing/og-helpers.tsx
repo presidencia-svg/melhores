@@ -60,11 +60,17 @@ export async function loadGoogleFont(
   weight: number,
   italic: boolean
 ): Promise<ArrayBuffer> {
-  const key = `${family}-${weight}-${italic ? "i" : "n"}`;
-  const cached = fontCache.get(key);
+  return loadGoogleFontSpec(
+    `${family.replace(/ /g, "+")}:ital,wght@${italic ? 1 : 0},${weight}`
+  );
+}
+
+// `spec` no formato da API css2 do Google Fonts, ex.: "Archivo:wdth,wght@125,800"
+export async function loadGoogleFontSpec(spec: string): Promise<ArrayBuffer> {
+  const cached = fontCache.get(spec);
   if (cached) return cached;
 
-  const url = `https://fonts.googleapis.com/css2?family=${family.replace(/ /g, "+")}:ital,wght@${italic ? 1 : 0},${weight}`;
+  const url = `https://fonts.googleapis.com/css2?family=${spec}`;
   // User-Agent antigo (pre-WOFF2) força Google Fonts a retornar TTF (Satori suporta)
   const css = await fetch(url, {
     headers: {
@@ -76,10 +82,10 @@ export async function loadGoogleFont(
   const match =
     css.match(/url\((.+?)\)\s*format\(['"]truetype['"]\)/) ??
     css.match(/url\((.+?)\)/);
-  if (!match) throw new Error(`font not found: ${family} ${weight}${italic ? " italic" : ""}`);
+  if (!match) throw new Error(`font not found: ${spec}`);
 
   const data = await fetch(match[1]).then((r) => r.arrayBuffer());
-  fontCache.set(key, data);
+  fontCache.set(spec, data);
   return data;
 }
 

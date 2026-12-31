@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
-import { getLogoWhiteDataUrl, loadEditorialFonts } from "@/lib/marketing/og-helpers";
+import sharp from "sharp";
+import { getLogoTenantDataUrl, loadGoogleFontSpec } from "@/lib/marketing/og-helpers";
 import { tryGetCurrentTenant } from "@/lib/tenant/resolver";
 import { getEdicaoStatus } from "@/lib/edicao-status";
 
@@ -9,24 +10,38 @@ export const contentType = "image/png";
 // Renderiza sob demanda (não falha o build se Google Fonts der hiccup)
 export const dynamic = "force-dynamic";
 
-export default async function OgImage() {
-  const logoSrc = await getLogoWhiteDataUrl();
-  const fonts = await loadEditorialFonts();
+const M = 64; // margem lateral
 
-  const tenant = await tryGetCurrentTenant();
-  let cidade = "";
-  let kicker = "edição";
-  let dominio = "";
-  if (tenant) {
-    cidade = tenant.nome.replace(/^CDL\s+/i, "");
-    dominio = tenant.dominio ?? "";
-    const status = await getEdicaoStatus(tenant.id);
-    const ano =
-      status.status !== "sem_edicao"
-        ? status.edicao.ano
-        : new Date().getFullYear();
-    kicker = `${tenant.nome.toLowerCase()} · edição ${ano}`;
+// O PNG do logo tem muita borda transparente: apara para ele ficar legivel
+// na miniatura do WhatsApp.
+async function logoAparado(logoUrl: string | null): Promise<string> {
+  const original = await getLogoTenantDataUrl(logoUrl, "color");
+  try {
+    const png = await sharp(Buffer.from(original.split(",")[1], "base64"))
+      .trim()
+      .resize({ width: 400, height: 160, fit: "inside" })
+      .png()
+      .toBuffer();
+    return `data:image/png;base64,${png.toString("base64")}`;
+  } catch {
+    return original;
   }
+}
+
+// Mesma linguagem da pagina publica: azul-noite, ano gigante em dourado.
+export default async function OgImage() {
+  const tenant = await tryGetCurrentTenant();
+  const status = tenant ? await getEdicaoStatus(tenant.id) : null;
+  // Sem edicao nao ha ano certo: a edicao 2026 e votada em 2027.
+  const destaque =
+    status && status.status !== "sem_edicao" ? String(status.edicao.ano) : "Vote";
+  const cidade = tenant?.nome.replace(/^CDL\s+/i, "") ?? "";
+
+  const [archivo, onest, logo] = await Promise.all([
+    loadGoogleFontSpec("Archivo:wdth,wght@125,800"),
+    loadGoogleFontSpec("Onest:wght@500"),
+    tenant ? logoAparado(tenant.logo_url) : null,
+  ]);
 
   return new ImageResponse(
     (
@@ -35,128 +50,81 @@ export default async function OgImage() {
           width: "100%",
           height: "100%",
           display: "flex",
-          flexDirection: "column",
-          background:
-            "linear-gradient(135deg, #061d44 0%, #0a2a5e 55%, #143b7a 100%)",
-          padding: "60px 80px",
-          color: "#fbf8f1",
           position: "relative",
+          overflow: "hidden",
+          background: "#050a33",
+          backgroundImage:
+            "radial-gradient(circle at 85% 0%, #1a2f9c 0%, #0b1560 38%, #050a33 75%)",
+          fontFamily: "Archivo",
+          color: "#ffffff",
         }}
       >
         <div
           style={{
+            position: "absolute",
+            left: M,
+            top: 58,
             display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 14,
+            fontSize: 78,
+            letterSpacing: -2,
+            lineHeight: 1,
           }}
         >
-          <div style={{ width: 28, height: 1, background: "#d4a537" }} />
-          <div
-            style={{
-              color: "#d4a537",
-              fontFamily: "Sora",
-              fontWeight: 700,
-              letterSpacing: 6,
-              textTransform: "uppercase",
-              fontSize: 20,
-            }}
-          >
-            {kicker}
-          </div>
-          <div style={{ width: 28, height: 1, background: "#d4a537" }} />
+          Melhores do Ano
         </div>
-
-        <div
-          style={{
-            flex: 1,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            textAlign: "center",
-            gap: 4,
-          }}
-        >
+        {logo && (
           <div
             style={{
-              fontSize: 80,
-              fontFamily: "Fraunces",
-              fontStyle: "italic",
-              fontWeight: 300,
-              lineHeight: 0.95,
-              letterSpacing: "-0.02em",
-            }}
-          >
-            Os melhores
-          </div>
-          <div
-            style={{
-              fontSize: 132,
-              fontFamily: "Fraunces",
-              fontStyle: "italic",
-              fontWeight: 800,
-              lineHeight: 0.85,
-              letterSpacing: "-0.03em",
-              color: "#e6bf5f",
-            }}
-          >
-            {cidade ? `de ${cidade}` : "do ano"}
-          </div>
-          <div
-            style={{
+              position: "absolute",
+              right: M,
+              top: 44,
+              height: 104,
               display: "flex",
               alignItems: "center",
-              gap: 14,
-              marginTop: 22,
-              color: "rgba(251,248,241,0.85)",
+              background: "#ffffff",
+              borderRadius: 52,
+              padding: "0 38px",
             }}
           >
-            <div style={{ width: 24, height: 1, background: "#d4a537" }} />
-            <span
-              style={{
-                fontSize: 24,
-                fontFamily: "Fraunces",
-                fontStyle: "italic",
-                fontWeight: 300,
-              }}
-            >
-              são escolhidos por você
-            </span>
-            <div style={{ width: 24, height: 1, background: "#d4a537" }} />
+            <img src={logo} alt="" width={140} height={66} style={{ objectFit: "contain" }} />
           </div>
-        </div>
-
+        )}
         <div
           style={{
+            position: "absolute",
+            left: M - 18,
+            top: 150,
             display: "flex",
-            alignItems: "flex-end",
-            justifyContent: "space-between",
+            fontSize: 368,
+            lineHeight: 1,
+            letterSpacing: -17,
+            color: "#cda74e",
           }}
         >
-          <div
-            style={{
-              color: "rgba(251,248,241,0.85)",
-              fontSize: 22,
-              fontFamily: "Sora",
-              fontWeight: 500,
-              letterSpacing: 1,
-            }}
-          >
-            {dominio}
-          </div>
-          <div style={{ display: "flex" }}>
-            <img
-              src={logoSrc}
-              alt={tenant?.nome ?? "Logo"}
-              width={180}
-              height={54}
-              style={{ objectFit: "contain" }}
-            />
-          </div>
+          {destaque}
+        </div>
+        <div
+          style={{
+            position: "absolute",
+            left: M,
+            top: 524,
+            display: "flex",
+            fontFamily: "Onest",
+            fontWeight: 500,
+            fontSize: 46,
+            lineHeight: 1,
+          }}
+        >
+          {cidade ? `Vote nos melhores de ${cidade}` : "Quem escolhe é o público"}
         </div>
       </div>
     ),
-    { ...size, fonts }
+    {
+      ...size,
+      fonts: [
+        { name: "Archivo", data: archivo, weight: 800, style: "normal" },
+        { name: "Onest", data: onest, weight: 500, style: "normal" },
+      ],
+    }
   );
 }
