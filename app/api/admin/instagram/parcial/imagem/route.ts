@@ -35,7 +35,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Imagem não existe" }, { status: 404 });
   }
   const branding = montarBranding(tenant, edicao);
-  const logo = await prepararLogo(branding.logoUrl);
+  const logo = await prepararLogo();
   const jpg = await renderizarSlide(i, disputas, branding, logo, new Date());
   return new Response(new Uint8Array(jpg), {
     headers: { "Content-Type": "image/jpeg", "Cache-Control": "private, no-store" },

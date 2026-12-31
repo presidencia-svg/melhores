@@ -12,34 +12,31 @@ const L = 1080;
 const A = 1350; // 4:5, o maior formato do feed
 const M = 64; // margem lateral
 
-// Cores tiradas do logo da CDL. As divisas curvas repetem a vela do logo.
-const AZUL = "#17438b";
-const AMARELO = "#fcdc1c";
-const VERDE = "#00853d";
+// Noite de premiacao: vinho, holofotes e dourado.
+const VINHO = "#2a0613";
+const CREME = "#f3dfc0";
 const BRANCO = "#ffffff";
 
-const TOPO = 330; // fim da faixa branca, na borda esquerda
-const RODAPE = 1226; // comeco da faixa verde, na borda esquerda
-
-const TITULO = "Sofia Sans Extra Condensed";
-const TEXTO = "Sofia Sans Condensed";
+const SERIFA = "Playfair Display";
+const TEXTO = "Poppins";
 
 async function carregarFontes() {
-  const [titulo, texto] = await Promise.all([
-    loadGoogleFont(TITULO, 900, true),
-    loadGoogleFont(TEXTO, 700, false),
+  const [serifa, forte, normal] = await Promise.all([
+    loadGoogleFont(SERIFA, 700, false),
+    loadGoogleFont(TEXTO, 600, false),
+    loadGoogleFont(TEXTO, 400, false),
   ]);
   return [
-    { name: TITULO, data: titulo, weight: 900 as const, style: "italic" as const },
-    { name: TEXTO, data: texto, weight: 700 as const, style: "normal" as const },
+    { name: SERIFA, data: serifa, weight: 700 as const, style: "normal" as const },
+    { name: TEXTO, data: forte, weight: 600 as const, style: "normal" as const },
+    { name: TEXTO, data: normal, weight: 400 as const, style: "normal" as const },
   ];
 }
 
-// O logo do tenant vem em 4 mil px; reduz antes de embutir em cada slide.
-export async function prepararLogo(
-  logoUrl: string | null | undefined
-): Promise<string> {
-  const original = await getLogoTenantDataUrl(logoUrl, "color");
+// A arte tem fundo escuro e o logo cadastrado e colorido: usa a versao branca
+// que acompanha o sistema. O post existe so para a CDL Aracaju.
+export async function prepararLogo(): Promise<string> {
+  const original = await getLogoTenantDataUrl(null, "white");
   const png = await sharp(Buffer.from(original.split(",")[1], "base64"))
     .trim()
     .resize({ width: 640, height: 320, fit: "inside" })
@@ -57,35 +54,61 @@ function corpo(texto: string, faixas: [number, number][], menor: number): number
   return faixas.find(([ate]) => texto.length <= ate)?.[1] ?? menor;
 }
 
-// Tudo abaixo de uma divisa que sobe da esquerda para a direita.
-function onda(y: number, cor: string, subida = 70): string {
-  return `<path fill="${cor}" d="M0 ${y} C ${L * 0.42} ${y - 4}, ${L * 0.78} ${
-    y - subida * 0.45
-  }, ${L} ${y - subida} V ${A} H 0 Z"/>`;
-}
-
-function fundo(base: string, camadas: string[]): string {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${L}" height="${A}" viewBox="0 0 ${L} ${A}"><rect width="${L}" height="${A}" fill="${base}"/>${camadas.join("")}</svg>`;
+function fundo(trofeu: { y: number; escala: number }): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${L}" height="${A}" viewBox="0 0 ${L} ${A}">
+<defs>
+<radialGradient id="l" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#6b1230"/><stop offset=".6" stop-color="${VINHO}"/><stop offset="1" stop-color="#120208"/></radialGradient>
+<linearGradient id="o" x1="0" x2="1"><stop offset="0" stop-color="#a8701a"/><stop offset=".35" stop-color="#fff0b8"/><stop offset=".6" stop-color="#e0a93a"/><stop offset="1" stop-color="#8a5510"/></linearGradient>
+<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="${L}" height="${A}" fill="url(#l)"/>
+<path d="M160 0h90l400 1000H330z" fill="url(#f)"/><path d="M920 0h-90L430 1000h320z" fill="url(#f)"/>
+<g transform="translate(${L / 2} ${trofeu.y}) scale(${trofeu.escala})"><path d="M-104 20h-64c0 90 40 120 92 128M104 20h64c0 90-40 120-92 128" fill="none" stroke="url(#o)" stroke-width="18"/><path d="M-110 0h220c0 130-30 200-92 222v50h50v34H-68v-34h50v-50C-80 200-110 130-110 0z" fill="url(#o)"/></g>
+</svg>`;
   return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
 }
 
-function Placar({
+function Rodape({ branding, logo }: { branding: TenantBranding; logo: string }) {
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: M,
+        top: 1176,
+        width: L - M * 2,
+        height: 110,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        color: BRANCO,
+      }}
+    >
+      <div style={{ display: "flex", flexDirection: "column" }}>
+        <span style={{ fontSize: 38, fontWeight: 600 }}>
+          {`Vote em ${branding.dominio}`}
+        </span>
+        <span style={{ fontSize: 24, color: CREME, marginTop: 4 }}>
+          % dos votos da categoria. Não é o resultado final.
+        </span>
+      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={logo} alt="" width={210} height={104} style={{ objectFit: "contain" }} />
+    </div>
+  );
+}
+
+function Placa({
   nome,
   pct,
-  cor,
+  lider,
   topo,
-  altura,
-  tamanhoPct,
 }: {
   nome: string;
   pct: number;
-  cor: string;
+  lider: boolean;
   topo: number;
-  altura: number;
-  tamanhoPct: number;
 }) {
-  const n = cortar(nome, 60);
-  const duasLinhas = n.length > 26;
+  const n = cortar(nome, 64);
   return (
     <div
       style={{
@@ -93,109 +116,82 @@ function Placar({
         left: M,
         top: topo,
         width: L - M * 2,
-        height: altura,
+        height: 196,
+        borderRadius: 16,
+        padding: "0 40px",
         display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
-        color: cor,
-        fontFamily: TITULO,
-        fontStyle: "italic",
-        fontWeight: 900,
+        alignItems: "center",
+        justifyContent: "space-between",
+        color: lider ? VINHO : BRANCO,
+        background: lider
+          ? "linear-gradient(90deg, #c08a2c 0%, #fff0b8 35%, #e6b34a 65%, #c99232 100%)"
+          : "rgba(255,255,255,0.13)",
       }}
     >
       <div
         style={{
           display: "flex",
-          fontSize: corpo(n, [[16, 124], [26, 104], [40, 84]], 74),
-          lineHeight: 0.95,
+          width: 520,
+          fontWeight: 600,
+          lineHeight: 1.15,
+          fontSize: corpo(n, [[16, 54], [30, 46], [44, 39]], 34),
         }}
       >
         {n}
       </div>
-      <div style={{ display: "flex", fontSize: duasLinhas ? tamanhoPct * 0.84 : tamanhoPct, lineHeight: 0.86 }}>
+      <div
+        style={{
+          display: "flex",
+          fontFamily: SERIFA,
+          fontWeight: 700,
+          fontSize: 104,
+        }}
+      >
         {formatarPct(pct)}
       </div>
     </div>
   );
 }
 
-function Capa({
-  branding,
-  logo,
-  agora,
-}: {
-  branding: TenantBranding;
-  logo: string;
-  agora: Date;
-}) {
+function Capa({ branding, agora }: { branding: TenantBranding; agora: Date }) {
   return (
-    <>
+    <div
+      style={{
+        position: "absolute",
+        left: M,
+        top: 570,
+        width: L - M * 2,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        textAlign: "center",
+      }}
+    >
+      <span style={{ fontSize: 38, color: CREME }}>{branding.nomeCampanha}</span>
       <div
         style={{
-          position: "absolute",
-          left: M,
-          top: 72,
-          display: "flex",
-          fontSize: 46,
-          color: AZUL,
-        }}
-      >
-        {`Parcial de ${dataHoraLocal(agora)}`}
-      </div>
-      <div
-        style={{
-          position: "absolute",
-          left: M - 6,
-          top: 140,
           display: "flex",
           flexDirection: "column",
-          fontFamily: TITULO,
-          fontStyle: "italic",
-          fontWeight: 900,
-          color: AZUL,
-          lineHeight: 0.8,
+          alignItems: "center",
+          fontFamily: SERIFA,
+          fontWeight: 700,
+          fontSize: 158,
+          lineHeight: 1.04,
+          color: BRANCO,
+          marginTop: 18,
         }}
       >
-        <span style={{ fontSize: 336 }}>Quem</span>
-        <span style={{ fontSize: 336 }}>está na</span>
-        <span style={{ fontSize: 336 }}>frente?</span>
+        <span>Quem está</span>
+        <span>na frente?</span>
       </div>
-      <div
-        style={{
-          position: "absolute",
-          left: M,
-          width: L - M * 2,
-          bottom: 44,
-          display: "flex",
-          alignItems: "flex-end",
-          justifyContent: "space-between",
-          color: AZUL,
-        }}
-      >
-        <div style={{ display: "flex", flexDirection: "column" }}>
-          <span style={{ fontSize: 40 }}>{branding.nomeCampanha}</span>
-          <span style={{ fontSize: 58, color: VERDE }}>{branding.dominio}</span>
-        </div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={logo} alt="" width={250} height={122} style={{ objectFit: "contain" }} />
-      </div>
-    </>
+      <span style={{ fontSize: 40, fontWeight: 600, color: "#f0c766", marginTop: 36 }}>
+        {`Parcial de ${dataHoraLocal(agora)}`}
+      </span>
+    </div>
   );
 }
 
-function Duelo({
-  d,
-  divisa,
-  branding,
-  logo,
-  agora,
-}: {
-  d: Disputa;
-  divisa: number;
-  branding: TenantBranding;
-  logo: string;
-  agora: Date;
-}) {
+function Duelo({ d, agora }: { d: Disputa; agora: Date }) {
   const titulo = cortar(d.subcategoria, 60);
   return (
     <>
@@ -203,82 +199,36 @@ function Duelo({
         style={{
           position: "absolute",
           left: M,
-          top: 40,
-          width: 700,
-          height: TOPO - 70,
+          top: 390,
+          width: L - M * 2,
+          height: 296,
           display: "flex",
           flexDirection: "column",
+          alignItems: "center",
           justifyContent: "center",
-          color: AZUL,
+          textAlign: "center",
         }}
       >
-        <span style={{ fontSize: 36, color: VERDE }}>
+        <span style={{ fontSize: 34, color: CREME }}>
           {`Parcial de ${dataHoraLocal(agora)}`}
         </span>
         <div
           style={{
             display: "flex",
-            fontFamily: TITULO,
-            fontStyle: "italic",
-            fontWeight: 900,
-            fontSize: corpo(titulo, [[14, 150], [28, 108], [38, 88]], 72),
-            lineHeight: 0.9,
+            justifyContent: "center",
+            fontFamily: SERIFA,
+            fontWeight: 700,
+            lineHeight: 1.08,
             marginTop: 8,
+            color: BRANCO,
+            fontSize: corpo(titulo, [[12, 128], [18, 100], [38, 84]], 72),
           }}
         >
           {titulo}
         </div>
       </div>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={logo}
-        alt=""
-        width={210}
-        height={103}
-        style={{ position: "absolute", left: L - M - 210, top: 56, objectFit: "contain" }}
-      />
-      <Placar
-        nome={d.primeiro.nome}
-        pct={d.primeiro.pct}
-        cor={AZUL}
-        topo={TOPO}
-        altura={divisa - TOPO - 20}
-        tamanhoPct={350}
-      />
-      <Placar
-        nome={d.segundo.nome}
-        pct={d.segundo.pct}
-        cor={BRANCO}
-        topo={divisa}
-        altura={RODAPE - divisa - 20}
-        tamanhoPct={280}
-      />
-      <div
-        style={{
-          position: "absolute",
-          left: M,
-          width: L - M * 2,
-          bottom: 30,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          color: BRANCO,
-        }}
-      >
-        <span style={{ fontSize: 50 }}>{`Vote em ${branding.dominio}`}</span>
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "flex-end",
-            fontSize: 26,
-            lineHeight: 1.15,
-          }}
-        >
-          <span>% sobre os votos da categoria</span>
-          <span>Não é o resultado final</span>
-        </div>
-      </div>
+      <Placa nome={d.primeiro.nome} pct={d.primeiro.pct} lider topo={712} />
+      <Placa nome={d.segundo.nome} pct={d.segundo.pct} lider={false} topo={928} />
     </>
   );
 }
@@ -295,10 +245,6 @@ export async function renderizarSlide(
   const d = slide === 0 ? null : disputas[slide - 1];
   if (slide !== 0 && !d) throw new Error(`slide ${slide} não existe`);
 
-  // Quanto maior a vantagem, mais o amarelo avanca sobre o azul.
-  const parte = d ? d.primeiro.pct / (d.primeiro.pct + d.segundo.pct) : 0.5;
-  const divisa = Math.round(808 + (Math.min(parte, 0.6) - 0.5) * 400);
-
   const img = new ImageResponse(
     (
       <div
@@ -308,34 +254,19 @@ export async function renderizarSlide(
           display: "flex",
           position: "relative",
           fontFamily: TEXTO,
-          fontWeight: 700,
+          fontWeight: 400,
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={
-            d
-              ? fundo(BRANCO, [
-                  onda(TOPO, AMARELO),
-                  onda(divisa, AZUL),
-                  onda(RODAPE, VERDE, 36),
-                ])
-              : fundo(AMARELO, [
-                  onda(1116, AZUL, 170),
-                  onda(1148, VERDE, 120),
-                  onda(1176, BRANCO, 70),
-                ])
-          }
+          src={fundo(d ? { y: 64, escala: 1 } : { y: 90, escala: 1.4 })}
           alt=""
           width={L}
           height={A}
           style={{ position: "absolute", left: 0, top: 0 }}
         />
-        {d ? (
-          <Duelo d={d} divisa={divisa} branding={branding} logo={logo} agora={agora} />
-        ) : (
-          <Capa branding={branding} logo={logo} agora={agora} />
-        )}
+        {d ? <Duelo d={d} agora={agora} /> : <Capa branding={branding} agora={agora} />}
+        <Rodape branding={branding} logo={logo} />
       </div>
     ),
     { width: L, height: A, fonts }

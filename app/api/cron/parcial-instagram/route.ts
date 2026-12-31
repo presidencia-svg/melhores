@@ -86,7 +86,7 @@ export async function GET(req: Request) {
 
   try {
     const branding = montarBranding(tenant, status.edicao);
-    const logo = await prepararLogo(branding.logoUrl);
+    const logo = await prepararLogo();
     const bucket = supabase.storage.from("instagram-posts");
     const urls: string[] = [];
     for (let i = 0; i <= disputas.length; i++) {
