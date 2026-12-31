@@ -155,6 +155,14 @@ export function CandidatosLista({ subcategoriaId, candidatos, votoAtual, sugesto
       />
 
       <div className="max-h-[420px] overflow-y-auto pr-1 -mr-1 flex flex-col gap-2">
+        {filtrados.length === 0 && !busca && (
+          <p className="p-6 text-center text-muted text-sm">
+            {sugestoesLigadas
+              ? "Ainda não há candidatos aqui. Seja a primeira pessoa a indicar um nome."
+              : "Ainda não há candidatos nesta categoria."}
+          </p>
+        )}
+
         {filtrados.length === 0 && busca && (
           <div className="p-6 text-center text-muted text-sm">
             Nenhum candidato encontrado para “{busca}”.
@@ -208,12 +216,13 @@ export function CandidatosLista({ subcategoriaId, candidatos, votoAtual, sugesto
         })}
       </div>
 
-      {sugestoesLigadas && !showSugestao && filtrados.length > 0 && (
+      {sugestoesLigadas && !showSugestao && (filtrados.length > 0 || !busca) && (
         <button
           onClick={() => setShowSugestao(true)}
           className="text-sm text-cdl-blue hover:underline self-start inline-flex items-center gap-1"
         >
-          <Plus className="w-4 h-4" /> Não encontrei meu candidato
+          <Plus className="w-4 h-4" />{" "}
+          {filtrados.length > 0 ? "Não encontrei meu candidato" : "Indicar um nome"}
         </button>
       )}
 
