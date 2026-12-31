@@ -106,7 +106,7 @@ export function ConviteSection() {
               <h2 className="font-display-bold text-navy-800 text-lg leading-tight">Convite para votar</h2>
               <p className="text-xs text-muted mt-1 max-w-md">
                 Convida quem participou do Natal de Prêmios e do Liquida Aju, mora em Aracaju e autorizou
-                divulgação. Só das 9h às 20h, com a votação aberta, uma vez por pessoa. Quem já votou ou
+                divulgação, e depois quem votou em 2025 com WhatsApp confirmado (DDD 79, cidade não informada). Só das 9h às 20h, com a votação aberta, uma vez por pessoa. Quem já votou ou
                 pediu para sair não recebe.
               </p>
             </div>
