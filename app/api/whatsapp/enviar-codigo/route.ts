@@ -14,6 +14,7 @@ import {
 } from "@/lib/meta-whatsapp/client";
 import { enviarSmsZenvia, zenviaConfigurada } from "@/lib/sms/zenvia";
 import { getClientIp } from "@/lib/utils";
+import { textoAutorizacaoContato } from "@/lib/contato-autorizacao";
 import { getCurrentTenant } from "@/lib/tenant/resolver";
 import { getEdicaoStatus } from "@/lib/edicao-status";
 import { debitarOtpWhatsApp, estornarOtpWhatsApp } from "@/lib/creditos/whatsapp";
@@ -22,7 +23,10 @@ const META_TEMPLATE_OTP =
   process.env.META_TEMPLATE_OTP ?? "codigo_verificacao_2025";
 const META_TEMPLATE_LANG = process.env.META_TEMPLATE_LANG ?? "pt_BR";
 
-const Body = z.object({ whatsapp: z.string().min(10).max(13) });
+const Body = z.object({
+  whatsapp: z.string().min(10).max(13),
+  aceita_contato: z.boolean().optional(),
+});
 
 export async function POST(req: Request) {
   const sessao = await getVotanteSessao();
@@ -83,14 +87,24 @@ export async function POST(req: Request) {
     expira_em: expiraEm,
   });
 
+  // A autorizacao de contato so vale depois do codigo confirmado
+  // (whatsapp_validado = true). Sem marcar a caixinha, fica nula.
+  const tenantParaCobrar = await getCurrentTenant();
+  const aceitaContato = parsed.data.aceita_contato === true;
   await supabase
     .from("votantes")
-    .update({ whatsapp, whatsapp_validado: false })
+    .update({
+      whatsapp,
+      whatsapp_validado: false,
+      contato_autorizado_em: aceitaContato ? new Date().toISOString() : null,
+      contato_autorizado_texto: aceitaContato
+        ? textoAutorizacaoContato(tenantParaCobrar.nome)
+        : null,
+    })
     .eq("id", sessao.id);
 
   // Cobra R$ 0,25 do tenant pelo disparo (so se for tenant cobravel —
   // CDL Aracaju nao paga). Se nao tem saldo, bloqueia o envio.
-  const tenantParaCobrar = await getCurrentTenant();
   const cobranca = await debitarOtpWhatsApp(tenantParaCobrar.id);
   if (!cobranca.ok) {
     return NextResponse.json(

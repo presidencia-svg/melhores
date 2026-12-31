@@ -5,6 +5,7 @@ import { ShieldCheck, MessageCircle } from "lucide-react";
 import { SmallCaps } from "@/components/brand/Marks";
 import { getVotanteSessao } from "@/lib/sessao";
 import { isWhatsAppValidacaoLigada } from "@/lib/whatsapp/mode";
+import { getCurrentTenant } from "@/lib/tenant/resolver";
 import { WhatsAppForm } from "../finalizar/WhatsAppForm";
 
 export default async function CompletarPage() {
@@ -18,6 +19,7 @@ export default async function CompletarPage() {
   const validacaoLigada = await isWhatsAppValidacaoLigada();
   if (!validacaoLigada) redirect("/votar/categorias");
 
+  const tenant = await getCurrentTenant();
   const primeiroNome = (sessao.nome ?? "").split(" ")[0] || "amigo(a)";
 
   return (
@@ -63,6 +65,7 @@ export default async function CompletarPage() {
 
             <WhatsAppForm
               whatsappAtual={sessao.whatsapp}
+              entidade={tenant.nome}
               redirectAfter="/votar/categorias"
             />
           </CardContent>

@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
+import { textoAutorizacaoContato } from "@/lib/contato-autorizacao";
 
 type Etapa = "telefone" | "codigo";
 
@@ -16,15 +17,18 @@ function formatPhone(value: string): string {
 
 export function WhatsAppForm({
   whatsappAtual,
+  entidade,
   redirectAfter = "/votar/obrigado",
 }: {
   whatsappAtual: string | null;
+  entidade: string;
   redirectAfter?: string;
 }) {
   const router = useRouter();
   const [etapa, setEtapa] = useState<Etapa>("telefone");
   const [phone, setPhone] = useState(whatsappAtual ? formatPhone(whatsappAtual) : "");
   const [codigo, setCodigo] = useState("");
+  const [aceitaContato, setAceitaContato] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -41,7 +45,7 @@ export function WhatsAppForm({
       const res = await fetch("/api/whatsapp/enviar-codigo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ whatsapp: digits }),
+        body: JSON.stringify({ whatsapp: digits, aceita_contato: aceitaContato }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -97,6 +101,19 @@ export function WhatsAppForm({
           error={error ?? undefined}
           maxLength={16}
         />
+        <label className="flex items-start gap-3 py-1 text-sm text-navy-800 leading-snug cursor-pointer">
+          <input
+            type="checkbox"
+            name="aceita_contato"
+            checked={aceitaContato}
+            onChange={(e) => setAceitaContato(e.target.checked)}
+            className="mt-0.5 h-5 w-5 shrink-0 accent-green-600"
+          />
+          <span>
+            {textoAutorizacaoContato(entidade)}{" "}
+            <span className="text-muted">(opcional)</span>
+          </span>
+        </label>
         <Button type="submit" loading={loading} variant="secondary" className="font-bold">
           Receber código de validação
         </Button>

@@ -27,7 +27,7 @@ export default function PrivacidadePage() {
       <main className="flex-1 py-10">
         <article className="mx-auto max-w-3xl px-4 prose prose-slate">
           <h1 className="font-display text-3xl font-bold text-cdl-blue mb-2">Política de Privacidade</h1>
-          <p className="text-sm text-muted mb-8">Última atualização: 25/04/2026</p>
+          <p className="text-sm text-muted mb-8">Última atualização: 31/12/2026</p>
 
           <p className="text-sm bg-cdl-blue/5 border border-cdl-blue/10 rounded-lg p-4 mb-8">
             Esta política descreve como a <strong>CDL Aracaju</strong> coleta, usa, armazena e protege seus dados pessoais, em conformidade com a <strong>Lei Geral de Proteção de Dados (LGPD — Lei 13.709/2018)</strong>.
@@ -48,7 +48,7 @@ export default function PrivacidadePage() {
               <li><strong>Endereço de IP</strong> e <strong>identificador do dispositivo</strong> usados para acessar a plataforma.</li>
               <li><strong>Informações do navegador</strong> (user-agent: tipo, versão, sistema operacional).</li>
               <li><strong>Carimbos de data e hora</strong> da identificação e dos votos registrados.</li>
-              <li><strong>Número de WhatsApp</strong> (somente se você optar por recebê-lo para o resultado).</li>
+              <li><strong>Número de WhatsApp</strong> (somente se você optar por informá-lo) e, se você marcar essa opção, a <strong>autorização de contato</strong>, com data e hora.</li>
             </ul>
           </Section>
 
@@ -59,9 +59,12 @@ export default function PrivacidadePage() {
               <li>Prevenir e detectar fraudes (votos múltiplos, robôs, etc.).</li>
               <li>Permitir auditoria do processo de votação se necessário.</li>
               <li>Notificar sobre os resultados (apenas para quem fornecer o WhatsApp opt-in).</li>
+              <li>
+                Enviar mensagens da CDL Aracaju pelo WhatsApp sobre campanhas, promoções e próximas edições, <strong>apenas para quem marcar a autorização de contato</strong>. A autorização é opcional, não interfere no voto e pode ser retirada a qualquer momento.
+              </li>
             </ul>
             <p>
-              <strong>Não há</strong> uso para marketing direto, perfilamento, divulgação a terceiros ou venda de dados.
+              Sem essa autorização, <strong>não há</strong> uso para marketing direto. Em nenhum caso há perfilamento, divulgação a terceiros ou venda de dados. Quem informou o WhatsApp em edições anteriores, sem essa autorização, continua recebendo apenas avisos sobre os resultados.
             </p>
           </Section>
 
@@ -106,6 +109,7 @@ export default function PrivacidadePage() {
               <li>Dados de identificação e votos: pelo período da edição + <strong>180 dias</strong> para auditoria.</li>
               <li>Selfies: pelo período da edição + 180 dias, depois excluídas em definitivo.</li>
               <li>WhatsApps validados: até o anúncio dos vencedores ou solicitação de exclusão.</li>
+              <li>WhatsApps com autorização de contato: até você retirar a autorização ou pedir a exclusão.</li>
             </ul>
           </Section>
 

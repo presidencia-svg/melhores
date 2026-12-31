@@ -7,6 +7,7 @@ import { ArrowLeft, MessageCircle } from "lucide-react";
 import { getVotanteSessao } from "@/lib/sessao";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { isWhatsAppValidacaoLigada } from "@/lib/whatsapp/mode";
+import { getCurrentTenant } from "@/lib/tenant/resolver";
 import { WhatsAppForm } from "./WhatsAppForm";
 
 // Sessao do votante muda em runtime — nunca cachear.
@@ -32,6 +33,7 @@ export default async function FinalizarPage() {
     .eq("votante_id", sessao.id);
 
   const totalVotos = count ?? 0;
+  const tenant = await getCurrentTenant();
 
   return (
     <VotoLayout step={4}>
@@ -97,7 +99,7 @@ export default async function FinalizarPage() {
               </div>
             </div>
 
-            <WhatsAppForm whatsappAtual={sessao.whatsapp} />
+            <WhatsAppForm whatsappAtual={sessao.whatsapp} entidade={tenant.nome} />
           </CardContent>
         </Card>
 
