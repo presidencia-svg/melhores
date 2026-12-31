@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isAdmin } from "@/lib/admin/auth";
+import { getCurrentTenant } from "@/lib/tenant/resolver";
+import { gravarConfig } from "@/lib/convite/config";
 import { enviarConvite, lerModelo } from "@/lib/convite/meta";
 import { limparNome } from "@/lib/convite/regras";
 
@@ -17,5 +19,6 @@ export async function POST(req: Request) {
   if ("erro" in m) return NextResponse.json({ error: m.erro }, { status: 502 });
   const r = await enviarConvite(fone, limparNome((parsed.data.nome ?? "").trim().split(/\s+/)[0] ?? ""), m.modelo);
   if (!r.ok) return NextResponse.json({ error: `A Meta recusou (${r.codigo ?? "sem código"}): ${r.detalhe}` }, { status: 502 });
+  await gravarConfig((await getCurrentTenant()).id, { auto_convite_teste_msg: r.mensagemId });
   return NextResponse.json({ ok: true });
 }

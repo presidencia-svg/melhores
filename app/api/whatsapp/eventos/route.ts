@@ -2,14 +2,15 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { getTenantPorSlug } from "@/lib/tenant/resolver";
-import { pausar } from "@/lib/convite/config";
+import { gravarConfig, lerConfig, pausar } from "@/lib/convite/config";
 import { numerosMelhores } from "@/lib/convite/meta";
 import { CODIGO_PESSOA_SAIU, erroPausaTudo, RE_SAIR } from "@/lib/convite/regras";
 
 // Eventos do WhatsApp do numero do Melhores. A Meta entrega todos os eventos da
 // conta no Cupom Pro, que repassa para ca os deste numero, com o corpo e a
-// assinatura originais. Com META_APP_SECRET a assinatura e conferida. Sem ele
-// so se aceita o que reduz envio (descadastro) ou exige o id secreto da mensagem.
+// assinatura originais. Com META_WEBHOOK_APP_SECRET a assinatura e conferida. Sem
+// ele so se aceita o que reduz envio (descadastro) ou exige o id secreto da
+// mensagem. (META_APP_SECRET ja existia na Vercel antes do app atual; pode ser de outro.)
 export const maxDuration = 30;
 
 type Evento = {
@@ -17,13 +18,13 @@ type Evento = {
   entry?: { changes?: { field?: string; value?: {
     metadata?: { phone_number_id?: string };
     statuses?: { id?: string; status?: string; errors?: { code?: number; title?: string }[] }[];
-    messages?: { from?: string; type?: string; text?: { body?: string };
+    messages?: { from?: string; context?: { id?: string }; text?: { body?: string };
       button?: { text?: string }; interactive?: { button_reply?: { title?: string } } }[];
   } }[] }[];
 };
 
 function assinaturaValida(corpo: Buffer, cabecalho: string | null): boolean {
-  const segredo = (process.env.META_APP_SECRET ?? "").trim();
+  const segredo = (process.env.META_WEBHOOK_APP_SECRET ?? "").trim();
   if (!segredo) return true;
   const esperado = Buffer.from("sha256=" + createHmac("sha256", segredo).update(corpo).digest("hex"));
   const veio = Buffer.from(cabecalho ?? "");
@@ -64,6 +65,10 @@ export async function POST(req: Request) {
     for (const m of v.messages ?? []) {
       const botao = m.button?.text ?? m.interactive?.button_reply?.title;
       if (m.from && RE_SAIR.test(botao ?? m.text?.body ?? "")) await sair(m.from, botao ? "botao" : "texto");
+      if (botao && RE_SAIR.test(botao) && m.context?.id && ok) {
+        const cfg = await lerConfig(tenant.id);
+        if (cfg.testeMsg === m.context.id) await gravarConfig(tenant.id, { auto_convite_testado: "sim" });
+      }
     }
     for (const s of v.statuses ?? []) {
       const alvo = VEM_DE[(s.status ?? "").toLowerCase()];

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { isAdmin } from "@/lib/admin/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { getCurrentTenant } from "@/lib/tenant/resolver";
-import { CAP_DIA_MAX, descadastroTestado, gravarConfig, lerConfig } from "@/lib/convite/config";
+import { CAP_DIA_MAX, gravarConfig, lerConfig } from "@/lib/convite/config";
 import { lerModelo } from "@/lib/convite/meta";
 
 const Body = z.object({
@@ -35,11 +35,11 @@ async function contagens(tenantId: string) {
 export async function GET() {
   if (!(await isAdmin())) return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
   const tenant = await getCurrentTenant();
-  const [cfg, numeros, testado, modelo] = await Promise.all([
-    lerConfig(tenant.id), contagens(tenant.id), descadastroTestado(tenant.id), lerModelo(),
+  const [cfg, numeros, modelo] = await Promise.all([
+    lerConfig(tenant.id), contagens(tenant.id), lerModelo(),
   ]);
   return NextResponse.json({
-    ligado: cfg.ligado, cap_dia: cfg.capDia, pausa: cfg.pausa, numeros, testado,
+    ligado: cfg.ligado, cap_dia: cfg.capDia, pausa: cfg.pausa, numeros, testado: cfg.testado,
     modelo: "modelo" in modelo ? modelo.modelo : null,
     modelo_erro: "erro" in modelo ? modelo.erro : null,
   });
@@ -56,7 +56,7 @@ export async function POST(req: Request) {
     const nao = (error: string) => NextResponse.json({ error }, { status: 409 });
     if (tenant.slug !== "aracaju") return nao("O convite só existe para Aracaju.");
     if ((await contagens(tenant.id)).fila === 0) return nao("A lista está vazia. Importe os contatos primeiro.");
-    if (!(await descadastroTestado(tenant.id))) {
+    if (!(await lerConfig(tenant.id)).testado) {
       return nao("Antes de ligar, envie um teste e toque em “Sair da lista” no celular.");
     }
     const m = await lerModelo();
