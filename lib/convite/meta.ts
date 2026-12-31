@@ -7,8 +7,8 @@ const IDIOMA = "pt_BR";
 const SAUDACAO_SEM_NOME = "tudo bem";
 const CAMINHO_VOTAR = "votar";
 
-const base = () => `https://graph.facebook.com/${process.env.META_API_VERSION ?? "v21.0"}`;
-const headers = () => ({ Authorization: `Bearer ${process.env.META_WHATSAPP_TOKEN ?? ""}` });
+export const base = () => `https://graph.facebook.com/${process.env.META_API_VERSION ?? "v21.0"}`;
+export const headers = () => ({ Authorization: `Bearer ${process.env.META_WHATSAPP_TOKEN ?? ""}` });
 
 export function numerosMelhores(): string[] {
   return (process.env.META_WHATSAPP_PHONE_IDS ?? "").split(",").map((s) => s.trim()).filter(Boolean);
@@ -26,7 +26,7 @@ export type Modelo = {
   problema: string | null;
 };
 
-function erroDe(err: unknown): { codigo: number | null; detalhe: string } {
+export function erroDe(err: unknown): { codigo: number | null; detalhe: string } {
   if (axios.isAxiosError(err)) {
     const e = (err.response?.data as { error?: { code?: number; message?: string } } | undefined)?.error;
     return { codigo: e?.code ?? null, detalhe: e?.message ?? err.message };

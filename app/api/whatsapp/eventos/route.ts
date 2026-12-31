@@ -4,11 +4,11 @@ import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { getTenantPorSlug } from "@/lib/tenant/resolver";
 import { gravarConfig, lerConfig, pausar } from "@/lib/convite/config";
 import { numerosMelhores } from "@/lib/convite/meta";
+import { tokenConfere } from "@/lib/convite/webhook";
 import { CODIGO_PESSOA_SAIU, erroPausaTudo, RE_SAIR } from "@/lib/convite/regras";
 
-// Eventos do WhatsApp do numero do Melhores. A Meta entrega todos os eventos da
-// conta no Cupom Pro, que repassa para ca os deste numero, com o corpo e a
-// assinatura originais. Com META_WEBHOOK_APP_SECRET a assinatura e conferida. Sem
+// Eventos do WhatsApp do numero do Melhores, direto da Meta (lib/convite/webhook.ts).
+// O Cupom Pro tambem pode repassar os mesmos; receber duas vezes nao muda nada. Com META_WEBHOOK_APP_SECRET a assinatura e conferida. Sem
 // ele so se aceita o que reduz envio (descadastro) ou exige o id secreto da
 // mensagem. (META_APP_SECRET ja existia na Vercel antes do app atual; pode ser de outro.)
 export const maxDuration = 30;
@@ -37,6 +37,17 @@ const VEM_DE: Record<string, { status: string; de: string[] }> = {
   read: { status: "lido", de: ["enviado", "entregue"] },
   failed: { status: "falhou", de: ["enviado"] },
 };
+
+// Verificacao da Meta ao cadastrar o endereco.
+export async function GET(req: Request) {
+  const q = new URL(req.url).searchParams;
+  if (q.get("hub.mode") !== "subscribe" || !tokenConfere(q.get("hub.verify_token"))) {
+    return new Response("Forbidden", { status: 403 });
+  }
+  return new Response(q.get("hub.challenge") ?? "", {
+    headers: { "Content-Type": "text/plain; charset=utf-8", "X-Content-Type-Options": "nosniff" },
+  });
+}
 
 export async function POST(req: Request) {
   const corpo = Buffer.from(await req.arrayBuffer());
