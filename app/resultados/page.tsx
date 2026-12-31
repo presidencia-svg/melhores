@@ -1,3 +1,4 @@
+import { temaPublico } from "@/lib/fontes-publicas";
 import Link from "next/link";
 import { ArrowLeft, Trophy } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
@@ -100,7 +101,7 @@ export default async function ResultadosPage({
   }
 
   return (
-    <div className="flex flex-col flex-1 min-h-screen">
+    <div className={`${temaPublico} flex flex-col flex-1 min-h-screen`}>
       <header className="border-b border-[rgba(10,42,94,0.12)] bg-cream-100/70 backdrop-blur sticky top-0 z-10">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6 py-3">
           <Link href="/">

@@ -1,3 +1,4 @@
+import { temaPublico } from "@/lib/fontes-publicas";
 import Link from "next/link";
 import { getCampanhaAtual } from "@/lib/edicao-status";
 import { Logo } from "@/components/brand/Logo";
@@ -28,7 +29,7 @@ export async function generateMetadata() {
 export default async function RegulamentoPage() {
   const { nome, ano } = await getCampanhaAtual();
   return (
-    <div className="flex flex-col flex-1 min-h-screen">
+    <div className={`${temaPublico} flex flex-col flex-1 min-h-screen`}>
       {/* Header */}
       <header className="border-b border-border bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">

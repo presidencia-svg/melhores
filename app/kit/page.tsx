@@ -1,3 +1,4 @@
+import { temaPublico } from "@/lib/fontes-publicas";
 import Link from "next/link";
 import { getEdicaoStatus, getCampanhaAtual, formatarAberturaVotacao } from "@/lib/edicao-status";
 import { Logo } from "@/components/brand/Logo";
@@ -62,7 +63,7 @@ export default async function KitMidiaPage() {
   const textos = montarTextos(nome, ano, chamada);
 
   return (
-    <div className="min-h-screen bg-cream-300">
+    <div className={`${temaPublico} min-h-screen bg-cream-300`}>
       <header className="border-b border-[rgba(10,42,94,0.12)] bg-cream-100/70 backdrop-blur sticky top-0 z-10">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6 py-3">
           <Link href="/">
