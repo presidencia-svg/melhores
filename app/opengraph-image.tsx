@@ -121,6 +121,11 @@ export default async function OgImage() {
     ),
     {
       ...size,
+      // Montar a imagem leva ~3s e o WhatsApp desiste da previa se demorar.
+      headers: {
+        "cache-control": "public, max-age=3600",
+        "vercel-cdn-cache-control": "max-age=3600, stale-while-revalidate=604800",
+      },
       fonts: [
         { name: "Archivo", data: archivo, weight: 800, style: "normal" },
         { name: "Onest", data: onest, weight: 500, style: "normal" },
