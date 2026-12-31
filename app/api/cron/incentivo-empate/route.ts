@@ -4,6 +4,7 @@ import { enviarMensagemTexto, verificarStatus } from "@/lib/zapi/client";
 import { enviarSmsZenvia, zenviaConfigurada } from "@/lib/sms/zenvia";
 import { enviarTemplate, metaConfigurada } from "@/lib/meta-whatsapp/client";
 import { getTenantPorSlug } from "@/lib/tenant/resolver";
+import { MOTIVO_SAIU, podeReceber, semQuemSaiu } from "@/lib/convite/saida";
 import {
   Elegivel,
   calcularDias,
@@ -151,7 +152,7 @@ async function handle(req: Request) {
     );
   }
 
-  const lista = (elegiveis ?? []) as Elegivel[];
+  const lista = await semQuemSaiu(tenant.id, (elegiveis ?? []) as Elegivel[]);
   // Dedup por votante (1 msg por pessoa)
   const porVotante = new Map<string, Elegivel>();
   for (const e of lista) {
@@ -191,6 +192,10 @@ async function handle(req: Request) {
   const falhas: { votante_id: string; motivo: string }[] = [];
 
   for (const e of alvos) {
+    if (!(await podeReceber(tenant.id, e.whatsapp))) {
+      falhas.push({ votante_id: e.votante_id, motivo: MOTIVO_SAIU });
+      continue;
+    }
     let r;
     if (canal === "meta") {
       // Cron so dispara em empate puro — usa template de empate (6 vars)

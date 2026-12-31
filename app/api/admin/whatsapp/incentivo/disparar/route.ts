@@ -6,6 +6,7 @@ import { enviarMensagemTexto, verificarStatus } from "@/lib/zapi/client";
 import { enviarSmsZenvia, zenviaConfigurada } from "@/lib/sms/zenvia";
 import { enviarTemplate, metaConfigurada } from "@/lib/meta-whatsapp/client";
 import { getCurrentTenant } from "@/lib/tenant/resolver";
+import { MOTIVO_SAIU, podeReceber, semQuemSaiu } from "@/lib/convite/saida";
 import { debitarCredito, creditarCredito, PRECOS } from "@/lib/creditos";
 import {
   Elegivel,
@@ -92,7 +93,7 @@ export async function POST(req: Request) {
     dominio: tenant.dominio ?? "votar.cdlaju.com.br",
   };
 
-  const lista = (elegiveis ?? []) as Elegivel[];
+  const lista = await semQuemSaiu(tenant.id, (elegiveis ?? []) as Elegivel[]);
   const filtroIds = parsed.data.votante_ids;
   const alvos = filtroIds
     ? lista.filter((e) => filtroIds.includes(e.votante_id))
@@ -139,6 +140,10 @@ export async function POST(req: Request) {
   const falhas: { votante_id: string; nome: string; motivo: string }[] = [];
 
   for (const e of finalAlvos) {
+    if (!(await podeReceber(tenant.id, e.whatsapp))) {
+      falhas.push({ votante_id: e.votante_id, nome: e.votante_nome, motivo: MOTIVO_SAIU });
+      continue;
+    }
     // Debita R$ 0,80 da wallet do tenant antes de enviar. Atomico.
     const debito = await debitarCredito({
       tenantId: tenant.id,

@@ -6,6 +6,7 @@ import { enviarMensagemTexto, verificarStatus } from "@/lib/zapi/client";
 import { enviarSmsZenvia, zenviaConfigurada } from "@/lib/sms/zenvia";
 import { enviarTemplate, metaConfigurada } from "@/lib/meta-whatsapp/client";
 import { getCurrentTenant } from "@/lib/tenant/resolver";
+import { MOTIVO_SAIU, podeReceber } from "@/lib/convite/saida";
 import { getEdicaoStatus } from "@/lib/edicao-status";
 import { debitarCredito, creditarCredito, PRECOS } from "@/lib/creditos";
 
@@ -132,6 +133,10 @@ export async function POST(req: Request) {
   const falhas: { votante_id: string; nome: string; motivo: string }[] = [];
 
   for (const v of elegiveis) {
+    if (!(await podeReceber(tenant.id, v.whatsapp!))) {
+      falhas.push({ votante_id: v.id, nome: v.nome, motivo: MOTIVO_SAIU });
+      continue;
+    }
     const primeiroNome =
       (v.nome.split(" ")[0] ?? "").trim() || "amigo(a)";
     const campeoes = campeoesPorId.get(v.id) ?? [];

@@ -5,7 +5,7 @@ import { getTenantPorSlug } from "@/lib/tenant/resolver";
 import { gravarConfig, lerConfig, pausar } from "@/lib/convite/config";
 import { numerosMelhores } from "@/lib/convite/meta";
 import { tokenConfere } from "@/lib/convite/webhook";
-import { CODIGO_PESSOA_SAIU, erroPausaTudo, RE_SAIR } from "@/lib/convite/regras";
+import { CODIGO_PESSOA_SAIU, erroPausaTudo, querSair } from "@/lib/convite/regras";
 
 // Eventos do WhatsApp do numero do Melhores, direto da Meta (lib/convite/webhook.ts).
 // O Cupom Pro tambem pode repassar os mesmos; receber duas vezes nao muda nada. Com META_WEBHOOK_APP_SECRET a assinatura e conferida. Sem
@@ -75,8 +75,8 @@ export async function POST(req: Request) {
 
     for (const m of v.messages ?? []) {
       const botao = m.button?.text ?? m.interactive?.button_reply?.title;
-      if (m.from && RE_SAIR.test(botao ?? m.text?.body ?? "")) await sair(m.from, botao ? "botao" : "texto");
-      if (botao && RE_SAIR.test(botao) && m.context?.id && ok) {
+      if (m.from && querSair(botao ?? m.text?.body)) await sair(m.from, botao ? "botao" : "texto");
+      if (botao && querSair(botao) && m.context?.id && ok) {
         const cfg = await lerConfig(tenant.id);
         if (cfg.testeMsg === m.context.id) await gravarConfig(tenant.id, { auto_convite_testado: "sim" });
       }

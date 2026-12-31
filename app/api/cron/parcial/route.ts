@@ -4,6 +4,7 @@ import { enviarMensagemTexto, verificarStatus } from "@/lib/zapi/client";
 import { enviarSmsZenvia, zenviaConfigurada } from "@/lib/sms/zenvia";
 import { enviarTemplate, metaConfigurada } from "@/lib/meta-whatsapp/client";
 import { getTenantPorSlug } from "@/lib/tenant/resolver";
+import { MOTIVO_SAIU, podeReceber, semQuemSaiu } from "@/lib/convite/saida";
 
 export const maxDuration = 300;
 
@@ -216,7 +217,7 @@ async function handle(req: Request) {
       { status: 500 }
     );
   }
-  const fila = ((elegiveisRaw ?? []) as ElegivelParcial[]).slice(0, cota);
+  const fila = (await semQuemSaiu(tenant.id, (elegiveisRaw ?? []) as ElegivelParcial[])).slice(0, cota);
   if (fila.length === 0) {
     return NextResponse.json({ ok: true, alvos: 0, motivo: "fila_vazia" });
   }
@@ -259,6 +260,11 @@ async function handle(req: Request) {
       continue;
     }
     const linhasTip = linhas as LinhaRpc[];
+
+    if (!(await podeReceber(tenant.id, e.whatsapp))) {
+      falhas.push({ votante_id: e.votante_id, motivo: MOTIVO_SAIU });
+      continue;
+    }
 
     let r;
     if (canal === "meta") {

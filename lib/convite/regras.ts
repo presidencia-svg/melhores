@@ -20,8 +20,21 @@ export function limparNome(valor: string): string {
     .replace(/(^|[-'’])(\p{L})/gu, (_, a: string, b: string) => a + b.toLocaleUpperCase("pt-BR"));
 }
 
-export const RE_SAIR =
-  /^\s*(pare|parar|sair( da lista)?|stop|cancelar|descadastrar|remover|n[aã]o quero( receber)?)\W*$/iu;
+// Pedido de saida, pelo botao ou escrito. Na duvida, considera que quer sair.
+const PEDIDOS_SAIDA = [
+  /^\W*(pare|parem|parar|para|sair|sai|stop|cancela|cancelar|cancele|remover|remova|nao quero|nao|chega)( (por favor|pfv?|obrigad[oa]))?\W*$/,
+  /\b(quero|queria|gostaria de|desejo|prefiro|posso|como faco (pra|para)) (me )?(sair|cancelar|remover)\b/,
+  /\bsa(ir|i|io) d(a|essa|esta) lista\b/,
+  /\bme (tir|retir|remov|exclu|apag|bloque)\w*/,
+  /\b(tir|retir|remov|exclu|apag)\w* (o )?meu (numero|contato|telefone|cadastro|zap|whats\w*)/,
+  /\bnao (quero|desejo|gostaria|autorizo|autorizei|aceito)\b.*\b(receb\w*|mensage\w*|msgs?|contato|participar|isso|mais)\b/,
+  /\b(nao|nunca|parem?|parar?) (de )?(me )?(mais )?(manda|mande|mandem|mandar|envia|envie|enviem|enviar|perturb\w*|incomod\w*)\b(?!.*\bcodigo\b)/,
+  /\b(descadastr\w*|desinscrev\w*|unsubscribe|spam)\b/,
+];
+export function querSair(texto: string | undefined): boolean {
+  const t = (texto ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").slice(0, 1000);
+  return PEDIDOS_SAIDA.some((re) => re.test(t));
+}
 
 // Erros da Meta que sao do numero/conta, nao da pessoa: para tudo.
 const CODIGOS_PAUSA = new Set([
