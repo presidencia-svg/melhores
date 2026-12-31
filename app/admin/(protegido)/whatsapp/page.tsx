@@ -4,6 +4,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { Download, MessageSquare, Send } from "lucide-react";
 import { IncentivoSection } from "./IncentivoSection";
 import { AutoIncentivoSection } from "./AutoIncentivoSection";
+import { ConviteSection } from "./ConviteSection";
 import { AutoParcialSection } from "./AutoParcialSection";
 import { ParcialSection } from "./ParcialSection";
 import { CerimoniaSection } from "./CerimoniaSection";
@@ -73,6 +74,7 @@ export default async function WhatsAppPage() {
       </Card>
 
       <StatusBanner />
+      <ConviteSection />
       <AutoIncentivoSection />
       <AutoParcialSection />
       <IncentivoSection />
