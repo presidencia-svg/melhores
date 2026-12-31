@@ -34,7 +34,7 @@ export default async function ObrigadoPage() {
       .eq("votante_id", sessao.id),
     supabase
       .from("edicao")
-      .select("nome, fim_votacao, divulgacao_resultado")
+      .select("nome, divulgacao_resultado")
       .eq("tenant_id", tenant.id)
       .eq("ativa", true)
       .order("ano", { ascending: false })
@@ -45,7 +45,6 @@ export default async function ObrigadoPage() {
   const totalVotos = count ?? 0;
   const primeiroNome = sessao.nome.split(" ")[0] ?? "";
   const whatsappOk = sessao.whatsapp_validado;
-  const fimVotacao = formatDataHora(edicao?.fim_votacao ?? null);
   const divulgacao = formatDataHora(edicao?.divulgacao_resultado ?? null);
   const nomeCampanha = edicao?.nome ?? `Melhores do Ano ${tenant.nome}`;
   const cidade = tenant.nome.replace(/^CDL\s+/i, "");
@@ -110,7 +109,7 @@ export default async function ObrigadoPage() {
           </CardContent>
         </Card>
 
-        {(fimVotacao || divulgacao) && (
+        {divulgacao && (
           <Card className="mt-4">
             <CardContent>
               <div className="flex items-start gap-3 mb-3">
@@ -131,19 +130,6 @@ export default async function ObrigadoPage() {
               </div>
 
               <div className="space-y-3 mt-2">
-                {fimVotacao && (
-                  <div className="flex items-start gap-3 text-sm">
-                    <span
-                      className="kicker text-navy-800/60 mt-0.5 shrink-0"
-                      style={{ fontSize: 9, minWidth: 80 }}
-                    >
-                      encerramento
-                    </span>
-                    <span className="font-medium text-navy-800">
-                      {fimVotacao}
-                    </span>
-                  </div>
-                )}
                 {divulgacao && (
                   <div className="flex items-start gap-3 text-sm">
                     <span

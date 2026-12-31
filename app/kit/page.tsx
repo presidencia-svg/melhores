@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getEdicaoStatus, getCampanhaAtual, formatarDiaVotacao } from "@/lib/edicao-status";
+import { getEdicaoStatus, getCampanhaAtual, formatarAberturaVotacao } from "@/lib/edicao-status";
 import { Logo } from "@/components/brand/Logo";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Download, ArrowLeft } from "lucide-react";
@@ -57,7 +57,7 @@ export default async function KitMidiaPage() {
   ]);
   const chamada =
     status.status === "nao_iniciada"
-      ? `A votação começa em ${formatarDiaVotacao(status.edicao.inicio_votacao)}!`
+      ? `A votação começa em ${formatarAberturaVotacao(status.edicao.inicio_votacao)}!`
       : "A votação já está aberta!";
   const textos = montarTextos(nome, ano, chamada);
 

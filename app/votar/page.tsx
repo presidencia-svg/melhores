@@ -7,7 +7,7 @@ import { getVotanteSessao } from "@/lib/sessao";
 import { getSpcMode } from "@/lib/spc/mode";
 import { SmallCaps } from "@/components/brand/Marks";
 import { tryGetCurrentTenant } from "@/lib/tenant/resolver";
-import { getSaldo } from "@/lib/creditos";
+import { getSaldo, isTenantIsento } from "@/lib/creditos";
 
 // Saldo do tenant + estado de sessao mudam em runtime — nunca cachear.
 export const dynamic = "force-dynamic";
@@ -23,7 +23,7 @@ export default async function VotarPage() {
   // mostra tela amigavel de "pausa" em vez do form de CPF. Antes do fix,
   // o voter passava por SPC (cobrado) e so era bloqueado no selfie.
   const tenant = await tryGetCurrentTenant();
-  if (tenant) {
+  if (tenant && !(await isTenantIsento(tenant.id))) {
     const saldo = await getSaldo(tenant.id);
     if (saldo <= 0) {
       return (

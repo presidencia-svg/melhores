@@ -35,7 +35,6 @@ export default async function VotarLayout({
     return (
       <VotacaoNaoIniciada
         inicioVotacao={status.edicao.inicio_votacao}
-        fimVotacao={status.edicao.fim_votacao}
         nomeEdicao={status.edicao.nome}
       />
     );

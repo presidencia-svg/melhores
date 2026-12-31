@@ -20,6 +20,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         <input
           ref={ref}
           id={inputId}
+          data-ui="input"
           className={cn(
             "h-12 px-4 rounded-sm border border-[rgba(10,42,94,0.25)] bg-cream-100 text-foreground",
             "placeholder:text-muted",

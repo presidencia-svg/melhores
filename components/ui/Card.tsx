@@ -5,6 +5,7 @@ export const Card = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
+      data-ui="card"
       className={cn(
         "rounded-sm bg-cream-100 border border-[rgba(10,42,94,0.15)] shadow-[0_1px_3px_rgba(10,42,94,0.04)]",
         className

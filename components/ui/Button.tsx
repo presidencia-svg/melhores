@@ -38,6 +38,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <button
         ref={ref}
+        data-ui="btn"
         className={cn(base, variants[variant], sizes[size], className)}
         disabled={disabled || loading}
         {...props}

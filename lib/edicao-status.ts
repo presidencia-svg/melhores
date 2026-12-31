@@ -64,6 +64,20 @@ export function formatarDiaVotacao(iso: string, comAno = false): string {
   });
 }
 
+// "1º de janeiro, às 10h" (ou "às 10h30") no fuso de Aracaju.
+export function formatarAberturaVotacao(iso: string): string {
+  const [hora, minuto] = new Date(iso)
+    .toLocaleTimeString("pt-BR", {
+      timeZone: "America/Maceio",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    })
+    .split(":");
+  const dia = formatarDiaVotacao(iso).replace(/^1 /, "1º ");
+  return `${dia}, às ${Number(hora)}h${minuto === "00" ? "" : minuto}`;
+}
+
 // Nome da campanha + ano da edicao atual, pra titulos e textos das paginas
 // publicas (regulamento, termos, kit) nao ficarem com o ano fixo no codigo.
 export async function getCampanhaAtual(): Promise<{ nome: string; ano: number }> {

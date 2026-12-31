@@ -14,6 +14,26 @@ export { PRECOS, formatarReais } from "./precos";
 export type { MotivoDebito } from "./precos";
 import { PRECOS, type MotivoDebito } from "./precos";
 
+// A CDL Aracaju e' a dona da plataforma: nao tem limite de credito, nunca e'
+// debitada e nunca pausa por saldo.
+const SLUG_ISENTO = "aracaju";
+const isencaoPorTenant = new Map<string, boolean>();
+
+export async function isTenantIsento(tenantId: string): Promise<boolean> {
+  const conhecido = isencaoPorTenant.get(tenantId);
+  if (conhecido !== undefined) return conhecido;
+  const supabase = createSupabaseAdminClient();
+  const { data } = await supabase
+    .from("tenants")
+    .select("slug")
+    .eq("id", tenantId)
+    .maybeSingle();
+  if (!data) return false;
+  const isento = data.slug === SLUG_ISENTO;
+  isencaoPorTenant.set(tenantId, isento);
+  return isento;
+}
+
 export type DebitarResultado =
   | { ok: true; saldo_anterior: number; saldo_atual: number }
   | { ok: false; saldo_atual: number; motivo: string };
@@ -27,6 +47,10 @@ export async function debitarCredito(input: {
   votanteId?: string;
   edicaoId?: string;
 }): Promise<DebitarResultado> {
+  if (await isTenantIsento(input.tenantId)) {
+    const saldo = await getSaldo(input.tenantId);
+    return { ok: true, saldo_anterior: saldo, saldo_atual: saldo };
+  }
   const valor = PRECOS[input.motivo];
   const supabase = createSupabaseAdminClient();
   const { data, error } = await supabase.rpc("debitar_credito", {
@@ -61,6 +85,11 @@ export async function creditarCredito(input: {
   descricao?: string;
   pagamentoId?: string;
 }): Promise<{ saldo_anterior: number; saldo_atual: number }> {
+  // Tenant isento nao foi debitado, entao nao ha o que estornar.
+  if (input.motivo === "estorno" && (await isTenantIsento(input.tenantId))) {
+    const saldo = await getSaldo(input.tenantId);
+    return { saldo_anterior: saldo, saldo_atual: saldo };
+  }
   const supabase = createSupabaseAdminClient();
   const { data, error } = await supabase.rpc("creditar_credito", {
     p_tenant_id: input.tenantId,
