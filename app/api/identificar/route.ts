@@ -9,6 +9,7 @@ import {
   clearPreCadastro,
   clearPreRetorno,
   clearVotanteSessao,
+  type PreCadastro,
   setPreCadastro,
   setPreRetorno,
   setVotanteSessao,
@@ -16,6 +17,8 @@ import {
 import { getClientIp, mascararWhatsapp } from "@/lib/utils";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { getCurrentTenant } from "@/lib/tenant/resolver";
+import { criarVotante } from "@/lib/votante/criar";
+import { podeDispensarSelfie } from "@/lib/votante/dispensa-selfie";
 
 const Body = z.object({
   cpf: z.string(),
@@ -206,8 +209,7 @@ async function handleIdentificar(req: Request) {
         { status: 400 }
       );
     }
-    void userAgent;
-    await setPreCadastro({
+    return concluirIdentificacao({
       edicao_id: edicao.id,
       cpf,
       cpf_hash: cpfHash,
@@ -215,8 +217,7 @@ async function handleIdentificar(req: Request) {
       nome_autodeclarado: nome,
       spc_validado: false,
       fingerprint,
-    });
-    return NextResponse.json({ ok: true, nome, source: "auto_declarado" });
+    }, "auto_declarado", { tenantId: tenantAtual.id, ip, userAgent });
   }
 
   // SPC obrigatorio pra todo novo cadastro: bloqueia CPFs gerados por
@@ -244,8 +245,7 @@ async function handleIdentificar(req: Request) {
   }
 
   const nomeFinal = lookup.nome;
-  void userAgent; // ip/userAgent são lidos novamente no momento da selfie
-  await setPreCadastro({
+  return concluirIdentificacao({
     edicao_id: edicao.id,
     cpf,
     cpf_hash: cpfHash,
@@ -253,7 +253,45 @@ async function handleIdentificar(req: Request) {
     nome_autodeclarado: nomeFinal,
     spc_validado: true,
     fingerprint,
+  }, "spc", { tenantId: tenantAtual.id, ip, userAgent });
+}
+
+// Fim da identificacao. Quem votou na edicao anterior ja entra direto nas
+// categorias; os demais seguem pra selfie com o pre-cadastro no cookie.
+async function concluirIdentificacao(
+  pre: PreCadastro,
+  source: "spc" | "auto_declarado",
+  ctx: { tenantId: string; ip: string; userAgent: string }
+) {
+  const dispensado = await podeDispensarSelfie({
+    tenantId: ctx.tenantId,
+    edicaoId: pre.edicao_id,
+    cpfHash: pre.cpf_hash,
   });
 
-  return NextResponse.json({ ok: true, nome: nomeFinal, source: "spc" });
+  if (dispensado) {
+    const criado = await criarVotante(pre, {
+      ip: ctx.ip,
+      userAgent: ctx.userAgent,
+      selfieDispensada: true,
+    });
+    if (!criado.ok) {
+      return NextResponse.json(
+        { error: criado.error, motivo_admin: criado.motivoAdmin },
+        { status: criado.status }
+      );
+    }
+    await clearPreCadastro();
+    await clearPreRetorno();
+    await setVotanteSessao(criado.id);
+    return NextResponse.json({
+      ok: true,
+      nome: pre.nome,
+      source,
+      selfie_dispensada: true,
+    });
+  }
+
+  await setPreCadastro(pre);
+  return NextResponse.json({ ok: true, nome: pre.nome, source });
 }

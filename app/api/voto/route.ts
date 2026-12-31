@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getVotanteSessao } from "@/lib/sessao";
+import { getVotanteSessao, precisaSelfie } from "@/lib/sessao";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { getClientIp } from "@/lib/utils";
 
@@ -14,7 +14,7 @@ export async function POST(req: Request) {
   if (!sessao) {
     return NextResponse.json({ error: "Sessão expirada" }, { status: 401 });
   }
-  if (!sessao.selfie_url) {
+  if (precisaSelfie(sessao)) {
     return NextResponse.json({ error: "Selfie obrigatória antes de votar" }, { status: 403 });
   }
 

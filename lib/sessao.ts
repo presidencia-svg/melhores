@@ -13,6 +13,8 @@ export type VotanteSessao = {
   cpf: string;
   nome: string;
   selfie_url: string | null;
+  // Preenchido quando a pessoa votou na edicao anterior e foi dispensada da foto.
+  selfie_dispensada_em: string | null;
   whatsapp: string | null;
   whatsapp_validado: boolean;
   edicao_id: string;
@@ -29,6 +31,12 @@ export type PreCadastro = {
   spc_validado: boolean;
   fingerprint: string | null;
 };
+
+export function precisaSelfie(
+  sessao: Pick<VotanteSessao, "selfie_url" | "selfie_dispensada_em">
+): boolean {
+  return !sessao.selfie_url && !sessao.selfie_dispensada_em;
+}
 
 export async function setVotanteSessao(votanteId: string): Promise<void> {
   const cookieStore = await cookies();
@@ -105,7 +113,7 @@ export async function getVotanteSessao(): Promise<VotanteSessao | null> {
   const supabase = createSupabaseAdminClient();
   const { data, error } = await supabase
     .from("votantes")
-    .select("id, cpf, nome, selfie_url, whatsapp, whatsapp_validado, edicao_id")
+    .select("id, cpf, nome, selfie_url, selfie_dispensada_em, whatsapp, whatsapp_validado, edicao_id")
     .eq("id", id)
     .maybeSingle();
 

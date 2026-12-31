@@ -243,7 +243,7 @@ export default async function Home() {
             <Passo
               n={1}
               titulo="Identifique-se"
-              texto="Informe seu CPF e tire uma selfie. Garantimos um voto único por pessoa, com validação oficial."
+              texto="Informe seu CPF e tire uma selfie. Quem votou na edição passada não precisa de outra foto. Garantimos um voto único por pessoa, com validação oficial."
             />
             <Passo
               n={2}

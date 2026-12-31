@@ -4,7 +4,7 @@ import { VotoLayout } from "@/components/voto/VotoLayout";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { ArrowLeft } from "lucide-react";
-import { getVotanteSessao } from "@/lib/sessao";
+import { getVotanteSessao, precisaSelfie } from "@/lib/sessao";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { CandidatosLista } from "./CandidatosLista";
 import { SmallCaps } from "@/components/brand/Marks";
@@ -16,7 +16,7 @@ type Params = { params: Promise<{ categoria: string; subcategoria: string }> };
 export default async function VotarSubcategoriaPage({ params }: Params) {
   const sessao = await getVotanteSessao();
   if (!sessao) redirect("/votar");
-  if (!sessao.selfie_url) redirect("/votar/selfie");
+  if (precisaSelfie(sessao)) redirect("/votar/selfie");
 
   const { categoria: catSlug, subcategoria: subSlug } = await params;
 

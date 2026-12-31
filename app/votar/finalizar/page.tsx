@@ -4,7 +4,7 @@ import { VotoLayout } from "@/components/voto/VotoLayout";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { ArrowLeft, MessageCircle } from "lucide-react";
-import { getVotanteSessao } from "@/lib/sessao";
+import { getVotanteSessao, precisaSelfie } from "@/lib/sessao";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { isWhatsAppValidacaoLigada } from "@/lib/whatsapp/mode";
 import { getCurrentTenant } from "@/lib/tenant/resolver";
@@ -17,7 +17,7 @@ import { SmallCaps, TrophyMark, Divider } from "@/components/brand/Marks";
 export default async function FinalizarPage() {
   const sessao = await getVotanteSessao();
   if (!sessao) redirect("/votar");
-  if (!sessao.selfie_url) redirect("/votar/selfie");
+  if (precisaSelfie(sessao)) redirect("/votar/selfie");
 
   // Validacao WhatsApp desligada (kill-switch admin) — pula o opt-in
   // direto pra pagina de obrigado pra nao gastar mensagens da Meta/Z-API.

@@ -82,7 +82,7 @@ export default async function RegulamentoPage() {
               n={2}
               icon={<Camera className="w-5 h-5" />}
               title="Tire uma selfie rápida"
-              text="A foto é registrada apenas para validação interna da participação. Não é exibida publicamente em nenhum momento."
+              text="A foto é registrada apenas para validação interna da participação. Não é exibida publicamente em nenhum momento. Votou na edição passada? Não precisa tirar outra."
             />
             <Step
               n={3}
@@ -153,7 +153,7 @@ export default async function RegulamentoPage() {
               Você pode sugerir o nome dele. Se já existir alguém parecido, agrupamos automaticamente. Caso contrário, o candidato é incluído imediatamente para receber votos.
             </FAQ>
             <FAQ q="Por que precisam do meu CPF e da selfie?">
-              CPF garante que cada pessoa vota apenas uma vez. A selfie é um registro interno de participação para evitar fraudes (não é exibida publicamente).
+              CPF garante que cada pessoa vota apenas uma vez. A selfie é um registro interno de participação para evitar fraudes (não é exibida publicamente). Quem votou na edição passada não precisa tirar outra.
             </FAQ>
             <FAQ q="Posso votar do celular?">
               Sim. O sistema é 100% otimizado para celular, tablet e computador.

@@ -110,6 +110,12 @@ export function CpfForm({ spcDesligado = false }: CpfFormProps) {
         return;
       }
 
+      // Votou na edicao anterior → dispensado da selfie
+      if (data.selfie_dispensada) {
+        router.push("/votar/categorias");
+        return;
+      }
+
       // Pre-cadastro salvo com nome do SPC → selfie
       router.push("/votar/selfie");
     } catch {

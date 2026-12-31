@@ -3,7 +3,7 @@ import { VotoLayout } from "@/components/voto/VotoLayout";
 import { Card, CardContent } from "@/components/ui/Card";
 import { ShieldCheck, Lock, RotateCcw, PauseCircle } from "lucide-react";
 import { CpfForm } from "./CpfForm";
-import { getVotanteSessao } from "@/lib/sessao";
+import { getVotanteSessao, precisaSelfie } from "@/lib/sessao";
 import { getSpcMode } from "@/lib/spc/mode";
 import { SmallCaps } from "@/components/brand/Marks";
 import { tryGetCurrentTenant } from "@/lib/tenant/resolver";
@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 export default async function VotarPage() {
   const sessao = await getVotanteSessao();
   if (sessao) {
-    if (!sessao.selfie_url) redirect("/votar/selfie");
+    if (precisaSelfie(sessao)) redirect("/votar/selfie");
     redirect("/votar/categorias");
   }
 
