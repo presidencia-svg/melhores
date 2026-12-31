@@ -64,7 +64,7 @@ export default function PrivacidadePage() {
               </li>
             </ul>
             <p>
-              Sem essa autorização, <strong>não há</strong> uso para marketing direto. Em nenhum caso há perfilamento, divulgação a terceiros ou venda de dados. Quem informou o WhatsApp em edições anteriores, sem essa autorização, continua recebendo apenas avisos sobre os resultados.
+              Sem essa autorização, <strong>não há</strong> uso para marketing direto. Em nenhum caso há perfilamento, divulgação a terceiros ou venda de dados. Quem confirmou o WhatsApp na edição de 2025 pode receber um convite para votar na edição de 2026 e pode sair da lista a qualquer momento, pelo botão da própria mensagem.
             </p>
           </Section>
 
