@@ -3,9 +3,8 @@ import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { getTenantPorSlug } from "@/lib/tenant/resolver";
 import { montarBranding } from "@/lib/tenant/branding";
 import { getEdicaoStatus } from "@/lib/edicao-status";
-import { getLogoTenantDataUrl } from "@/lib/marketing/og-helpers";
 import { postarCarrossel } from "@/lib/instagram/post";
-import { renderizarSlide } from "@/lib/instagram/parcial-imagem";
+import { prepararLogo, renderizarSlide } from "@/lib/instagram/parcial-imagem";
 import {
   CHAVE_LIGADO,
   MIN_DISPUTAS,
@@ -87,7 +86,7 @@ export async function GET(req: Request) {
 
   try {
     const branding = montarBranding(tenant, status.edicao);
-    const logo = await getLogoTenantDataUrl(branding.logoUrl, "white");
+    const logo = await prepararLogo(branding.logoUrl);
     const bucket = supabase.storage.from("instagram-posts");
     const urls: string[] = [];
     for (let i = 0; i <= disputas.length; i++) {

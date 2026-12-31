@@ -4,8 +4,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { getCurrentTenant } from "@/lib/tenant/resolver";
 import { montarBranding } from "@/lib/tenant/branding";
 import { getEdicaoStatus } from "@/lib/edicao-status";
-import { getLogoTenantDataUrl } from "@/lib/marketing/og-helpers";
-import { renderizarSlide } from "@/lib/instagram/parcial-imagem";
+import { prepararLogo, renderizarSlide } from "@/lib/instagram/parcial-imagem";
 import {
   DISPUTAS_EXEMPLO,
   MIN_DISPUTAS,
@@ -36,7 +35,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Imagem não existe" }, { status: 404 });
   }
   const branding = montarBranding(tenant, edicao);
-  const logo = await getLogoTenantDataUrl(branding.logoUrl, "white");
+  const logo = await prepararLogo(branding.logoUrl);
   const jpg = await renderizarSlide(i, disputas, branding, logo, new Date());
   return new Response(new Uint8Array(jpg), {
     headers: { "Content-Type": "image/jpeg", "Cache-Control": "private, no-store" },
