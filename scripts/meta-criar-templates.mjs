@@ -50,7 +50,7 @@ const templates = [
     components: [
       {
         type: "BODY",
-        text: `Olá {{1}}! *{{2}}* está perdendo em *{{3}}* para {{4}} por {{5}}. Já são {{6}} votos na disputa e faltam {{7}} para o fim da votação. Chame seus amigos para votar!`,
+        text: `Olá {{1}}! *{{2}}* está perdendo em *{{3}}* para {{4}} por {{5}}. A votação já soma {{6}} votos em {{7}}. Chame seus amigos para votar!`,
         example: { body_text: [["Maria", "Cacique Chá", "Restaurante", "Cariri Cabaña", "3 votos", "120", "2 dias"]] },
       },
       FOOTER,
@@ -63,7 +63,7 @@ const templates = [
     components: [
       {
         type: "BODY",
-        text: `Olá {{1}}! *{{2}}* está empatado em *{{3}}* com {{4}}! Já são {{5}} votos na disputa e faltam {{6}} para o fim da votação. Cada voto decide.`,
+        text: `Olá {{1}}! *{{2}}* está empatado em *{{3}}* com {{4}}! A votação já soma {{5}} votos em {{6}}. Cada voto decide.`,
         example: { body_text: [["Maria", "Cacique Chá", "Restaurante", "Cariri Cabaña", "120", "2 dias"]] },
       },
       FOOTER,
