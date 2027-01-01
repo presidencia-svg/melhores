@@ -23,8 +23,9 @@ export type TenantCtx = {
 
 export function formatVotosMil(total: number): string {
   if (total <= 0) return "0";
-  if (total < 1000) return total.toLocaleString("pt-BR");
-  return `${Math.ceil(total / 1000).toLocaleString("pt-BR")} mil`;
+  // Nunca arredonda para cima: o numero vai em mensagem publica.
+  if (total < 10_000) return total.toLocaleString("pt-BR");
+  return `${Math.floor(total / 1000).toLocaleString("pt-BR")} mil`;
 }
 
 export function calcularDias(inicio: string | null | undefined): number {

@@ -5,6 +5,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { enviarMensagemTexto, verificarStatus } from "@/lib/zapi/client";
 import { enviarSmsZenvia, zenviaConfigurada } from "@/lib/sms/zenvia";
 import { enviarTemplate, metaConfigurada } from "@/lib/meta-whatsapp/client";
+import { modeloIndisponivel } from "@/lib/meta-whatsapp/modelos";
 import { getCurrentTenant } from "@/lib/tenant/resolver";
 import { MOTIVO_SAIU, podeReceber, semQuemSaiu } from "@/lib/convite/saida";
 import { debitarCredito, creditarCredito, PRECOS } from "@/lib/creditos";
@@ -135,6 +136,12 @@ export async function POST(req: Request) {
     );
   }
   const canal = usarMeta ? "meta" : usarZapi ? "zapi" : "sms";
+  if (canal === "meta") {
+    const motivo = await modeloIndisponivel([
+      ...new Set(finalAlvos.map((e) => (e.diferenca === 0 ? META_TEMPLATE_INCENTIVO_EMPATE : META_TEMPLATE_INCENTIVO))),
+    ]);
+    if (motivo) return NextResponse.json({ error: motivo }, { status: 409 });
+  }
 
   let enviados = 0;
   const falhas: { votante_id: string; nome: string; motivo: string }[] = [];

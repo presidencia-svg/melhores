@@ -8,6 +8,7 @@ import { ConviteSection } from "./ConviteSection";
 import { AutoParcialSection } from "./AutoParcialSection";
 import { ParcialSection } from "./ParcialSection";
 import { CerimoniaSection } from "./CerimoniaSection";
+import { ModelosSection } from "./ModelosSection";
 import { StatusBanner } from "./StatusBanner";
 
 export default async function WhatsAppPage() {
@@ -77,6 +78,7 @@ export default async function WhatsAppPage() {
       <ConviteSection />
       <AutoIncentivoSection />
       <AutoParcialSection />
+      <ModelosSection />
       <IncentivoSection />
       <ParcialSection />
       <CerimoniaSection />
