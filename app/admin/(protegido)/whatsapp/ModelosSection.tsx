@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { FileText } from "lucide-react";
 
-type Modelo = { nome: string; uso: string; texto: string; status: string | null };
+type Modelo = { nome: string; uso: string; texto: string; status: string | null; errado: boolean };
 
 const ROTULO: Record<string, string> = {
   APPROVED: "Aprovado", PENDING: "Em análise", IN_APPEAL: "Em análise", REJECTED: "Recusado",
@@ -51,7 +51,7 @@ export function ModelosSection() {
   }
 
   if (!modelos && !erro) return null;
-  const faltam = modelos?.filter((m) => !m.status).length ?? 0;
+  const faltam = modelos?.filter((m) => !m.status || m.errado).length ?? 0;
 
   return (
     <Card className="mt-6">
@@ -68,8 +68,8 @@ export function ModelosSection() {
             <li key={m.nome} className="py-3">
               <div className="flex items-center justify-between gap-3 text-sm">
                 <span className="font-medium">{m.uso}</span>
-                <span className={m.status === "APPROVED" ? "text-cdl-green font-medium" : "text-muted"}>
-                  {m.status ? ROTULO[m.status] ?? m.status : "Não existe"}
+                <span className={m.errado ? "text-red-700 font-medium" : m.status === "APPROVED" ? "text-cdl-green font-medium" : "text-muted"}>
+                  {m.errado ? "Prazo errado: não será enviado" : m.status ? ROTULO[m.status] ?? m.status : "Não existe"}
                 </span>
               </div>
               <p className="mt-1 whitespace-pre-line text-xs text-muted">{m.texto}</p>
@@ -79,7 +79,7 @@ export function ModelosSection() {
         {erro && <p className="mt-3 text-sm text-red-700">{erro}</p>}
         {faltam > 0 && (
           <Button className="mt-4" onClick={criar} loading={criando}>
-            Criar {faltam === 1 ? "o texto que falta" : `os ${faltam} textos que faltam`}
+            Criar ou corrigir {faltam === 1 ? "1 texto" : `${faltam} textos`}
           </Button>
         )}
       </CardContent>

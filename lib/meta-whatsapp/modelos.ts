@@ -39,7 +39,13 @@ const MODELOS: Definicao[] = [
   },
 ];
 
-export type SituacaoModelo = { nome: string; uso: string; texto: string; status: string | null };
+// O sistema manda ha quantos dias a votacao comecou. Texto que apresenta esse
+// numero como prazo ("faltam 1 dia para o fim") da informacao falsa ao votante.
+const PRAZO_FALSO = /faltam?\s+\{\{\d+\}\}|para o fim da vota/i;
+
+export type SituacaoModelo = {
+  id: string | null; nome: string; uso: string; texto: string; status: string | null; errado: boolean;
+};
 
 export async function situacaoModelos(): Promise<{ modelos: SituacaoModelo[] } | { erro: string }> {
   const waba = process.env.META_WABA_ID;
@@ -49,13 +55,16 @@ export async function situacaoModelos(): Promise<{ modelos: SituacaoModelo[] } |
       MODELOS.map(async (m) => {
         const { data } = await axios.get(`${base()}/${waba}/message_templates`, {
           headers: headers(),
-          params: { name: m.nome, fields: "name,language,status,components", limit: 20 },
+          params: { name: m.nome, fields: "id,name,language,status,components", limit: 20 },
           timeout: 10000,
         });
-        type T = { name: string; language: string; status: string; components?: { type: string; text?: string }[] };
+        type T = { id: string; name: string; language: string; status: string; components?: { type: string; text?: string }[] };
         const t = ((data?.data ?? []) as T[]).find((x) => x.name === m.nome && x.language === IDIOMA);
         const textoReal = t?.components?.find((c) => c.type === "BODY")?.text;
-        return { nome: m.nome, uso: m.uso, texto: textoReal ?? m.texto, status: t?.status ?? null };
+        return {
+          id: t?.id ?? null, nome: m.nome, uso: m.uso, texto: textoReal ?? m.texto,
+          status: t?.status ?? null, errado: PRAZO_FALSO.test(textoReal ?? ""),
+        };
       })
     );
     return { modelos };
@@ -64,21 +73,20 @@ export async function situacaoModelos(): Promise<{ modelos: SituacaoModelo[] } |
   }
 }
 
-// Cria so os que faltam; nunca altera nem apaga um modelo existente.
-export async function criarModelosFaltantes(): Promise<{ criados: string[]; erros: string[] } | { erro: string }> {
+// Cria os que faltam e corrige so os que informam prazo falso. Nunca apaga.
+export async function acertarModelos(): Promise<{ criados: string[]; erros: string[] } | { erro: string }> {
   const atual = await situacaoModelos();
   if ("erro" in atual) return atual;
   const criados: string[] = [];
   const erros: string[] = [];
   for (const m of MODELOS) {
-    if (atual.modelos.find((a) => a.nome === m.nome)?.status) continue;
+    const a = atual.modelos.find((x) => x.nome === m.nome);
+    if (a?.status && !a.errado) continue;
+    const components = [{ type: "BODY", text: m.texto, example: { body_text: [m.exemplo] } }, RODAPE, BOTOES];
     try {
       await axios.post(
-        `${base()}/${process.env.META_WABA_ID}/message_templates`,
-        {
-          name: m.nome, language: IDIOMA, category: "MARKETING",
-          components: [{ type: "BODY", text: m.texto, example: { body_text: [m.exemplo] } }, RODAPE, BOTOES],
-        },
+        a?.id ? `${base()}/${a.id}` : `${base()}/${process.env.META_WABA_ID}/message_templates`,
+        a?.id ? { components } : { name: m.nome, language: IDIOMA, category: "MARKETING", components },
         { headers: headers(), timeout: 15000 }
       );
       criados.push(m.uso);
@@ -92,12 +100,13 @@ export async function criarModelosFaltantes(): Promise<{ criados: string[]; erro
   return { criados, erros };
 }
 
-// Confere antes do disparo, para nao gerar uma falha por pessoa. Se a Meta nao
-// responder, deixa seguir: o proprio envio acusa o erro.
+// Confere antes do disparo. Sem resposta da Meta nao envia: melhor atrasar do
+// que mandar um texto errado.
 export async function modeloIndisponivel(nomes: string[]): Promise<string | null> {
   const r = await situacaoModelos();
-  if ("erro" in r) return null;
-  const ruim = r.modelos.find((m) => nomes.includes(m.nome) && m.status !== "APPROVED");
+  if ("erro" in r) return `Nada foi enviado: não consegui conferir o texto na Meta (${r.erro}). Tente de novo.`;
+  const ruim = r.modelos.find((m) => nomes.includes(m.nome) && (m.errado || m.status !== "APPROVED"));
   if (!ruim) return null;
-  return `Nada foi enviado: o texto "${ruim.uso}" ${ruim.status ? "ainda não está aprovado" : "não existe"} na Meta. Veja "Textos aprovados na Meta" nesta página.`;
+  const motivo = ruim.errado ? "informa um prazo errado" : ruim.status ? "ainda não está aprovado" : "não existe";
+  return `Nada foi enviado: o texto "${ruim.uso}" ${motivo} na Meta. Veja "Textos aprovados na Meta" nesta página.`;
 }

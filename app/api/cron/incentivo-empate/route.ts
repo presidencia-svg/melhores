@@ -3,6 +3,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { enviarMensagemTexto, verificarStatus } from "@/lib/zapi/client";
 import { enviarSmsZenvia, zenviaConfigurada } from "@/lib/sms/zenvia";
 import { enviarTemplate, metaConfigurada } from "@/lib/meta-whatsapp/client";
+import { modeloIndisponivel } from "@/lib/meta-whatsapp/modelos";
 import { getTenantPorSlug } from "@/lib/tenant/resolver";
 import { MOTIVO_SAIU, podeReceber, semQuemSaiu } from "@/lib/convite/saida";
 import {
@@ -180,6 +181,10 @@ async function handle(req: Request) {
     );
   }
   const canal = usarMeta ? "meta" : usarZapi ? "zapi" : "sms";
+  if (canal === "meta") {
+    const motivo = await modeloIndisponivel([META_TEMPLATE_INCENTIVO_EMPATE]);
+    if (motivo) return NextResponse.json({ ok: true, skip: motivo });
+  }
 
   const votosFmt = formatVotosMil(totalVotos ?? 0);
   const diasFmt = formatDias(calcularDias(edicao?.inicio_votacao));

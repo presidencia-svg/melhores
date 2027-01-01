@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/admin/auth";
-import { criarModelosFaltantes, situacaoModelos } from "@/lib/meta-whatsapp/modelos";
+import { acertarModelos, situacaoModelos } from "@/lib/meta-whatsapp/modelos";
 import { getCurrentTenant } from "@/lib/tenant/resolver";
 
 export const maxDuration = 60;
@@ -23,6 +23,6 @@ export async function GET() {
 export async function POST() {
   const b = await bloqueio();
   if (b) return b;
-  const r = await criarModelosFaltantes();
+  const r = await acertarModelos();
   return "erro" in r ? NextResponse.json({ error: r.erro }, { status: 502 }) : NextResponse.json(r);
 }
