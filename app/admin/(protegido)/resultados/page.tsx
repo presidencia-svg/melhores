@@ -22,6 +22,44 @@ type Resultado = {
   score_risco?: number | null;
 };
 
+type Risco = Pick<
+  Resultado,
+  | "candidato_id"
+  | "total_votos"
+  | "pct_spc"
+  | "pct_wa"
+  | "pct_selfie"
+  | "pct_fp_comp"
+  | "pct_ip_comp"
+  | "score_risco"
+>;
+
+// PostgREST corta em 1000 linhas, entao pagina. A ordem fixa evita que um
+// candidato se repita ou suma entre paginas enquanto os votos mudam.
+async function buscarTudo<T>(
+  supabase: ReturnType<typeof createSupabaseAdminClient>,
+  view: "v_resultados" | "v_resultados_riscado",
+  colunas: string,
+  edicaoId: string
+): Promise<{ linhas: T[]; erro: string | null }> {
+  const PAGE_SIZE = 1000;
+  const linhas: T[] = [];
+  for (let offset = 0; ; offset += PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from(view)
+      .select(colunas)
+      .eq("edicao_id", edicaoId)
+      .order("candidato_id")
+      .range(offset, offset + PAGE_SIZE - 1);
+    if (error) {
+      console.error(`[resultados] erro ao consultar ${view}:`, error);
+      return { linhas, erro: error.message };
+    }
+    linhas.push(...((data ?? []) as T[]));
+    if (!data || data.length < PAGE_SIZE) return { linhas, erro: null };
+  }
+}
+
 // Dinamico: durante votacao os totais mudam o tempo todo, entao buscamos
 // sempre o estado atual. Antes era cache 1h + botao manual, mas ficou lento
 // pro usuario.
@@ -43,34 +81,38 @@ export default async function ResultadosPage({
   const isHistorico = sel?.isHistorico ?? false;
   const supabase = createSupabaseAdminClient();
 
-  // Paginacao manual: PostgREST default trunca em 1000 linhas.
-  // Tenta a view com risco; se nao existir (migration 024 nao rodada),
-  // cai pra v_resultados pura — score_risco fica null e o badge nao aparece.
-  const PAGE_SIZE = 1000;
-  const rows: Resultado[] = [];
-  let viewName: "v_resultados_riscado" | "v_resultados" = "v_resultados_riscado";
-  let viewWarning: string | null = null;
+  // Votos vem SEMPRE da v_resultados (view comum, ao vivo). O risco vem da
+  // v_resultados_riscado, que e' materializada: so muda quando alguem roda
+  // refresh_resultados_riscado(), entao ela pode estar atrasada ou nem ter a
+  // edicao atual. Por isso ela so complementa, nunca define o ranking.
+  const [votos, riscos] = await Promise.all([
+    buscarTudo<Resultado>(supabase, "v_resultados", "*", edicao.id),
+    buscarTudo<Risco>(
+      supabase,
+      "v_resultados_riscado",
+      "candidato_id, total_votos, pct_spc, pct_wa, pct_selfie, pct_fp_comp, pct_ip_comp, score_risco",
+      edicao.id
+    ),
+  ]);
 
-  for (let offset = 0; ; offset += PAGE_SIZE) {
-    const { data, error } = await supabase
-      .from(viewName)
-      .select("*")
-      .eq("edicao_id", edicao.id)
-      .range(offset, offset + PAGE_SIZE - 1);
-    if (error) {
-      console.error(`[resultados] erro ao consultar ${viewName}:`, error);
-      if (viewName === "v_resultados_riscado") {
-        viewWarning = `View v_resultados_riscado nao encontrada — rode a migration 024. Erro: ${error.message}`;
-        viewName = "v_resultados";
-        offset = -PAGE_SIZE; // proximo loop comeca em offset 0
-        continue;
-      }
-      break;
-    }
-    if (!data || data.length === 0) break;
-    rows.push(...(data as Resultado[]));
-    if (data.length < PAGE_SIZE) break;
+  const avisos: string[] = [];
+  if (votos.erro) {
+    avisos.push(`Não foi possível carregar todos os votos: ${votos.erro}`);
   }
+  if (riscos.erro) {
+    avisos.push(`Indicador de risco indisponível: ${riscos.erro}`);
+  }
+
+  const riscoPorCandidato = new Map(
+    riscos.linhas
+      // Sem votos na ultima atualizacao, o score 0 nao diz nada.
+      .filter((r) => r.total_votos > 0)
+      .map((r) => [r.candidato_id, r])
+  );
+  const rows: Resultado[] = votos.linhas.map((v) => {
+    const r = riscoPorCandidato.get(v.candidato_id);
+    return r ? { ...v, ...r, total_votos: v.total_votos } : v;
+  });
 
   const grupos = new Map<
     string,
@@ -115,11 +157,14 @@ export default async function ResultadosPage({
             {edicao.nome} · {gruposOrdenados.length} subcategorias
             {isHistorico ? "" : " · atualizado ao vivo"}
           </p>
-          {viewWarning && (
-            <div className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-              <strong>Aviso:</strong> {viewWarning}
+          {avisos.map((aviso) => (
+            <div
+              key={aviso}
+              className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+            >
+              <strong>Aviso:</strong> {aviso}
             </div>
-          )}
+          ))}
         </div>
       </header>
 
